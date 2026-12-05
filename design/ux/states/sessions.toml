@@ -53,7 +53,7 @@ send = "l"
 ms = 900
 
 [evaluate.masks.both]
-wordmark = { rect = [13, 38, 20, 95], reason = "owner 2026-09-18: zcodetui logo stays (rect rev3, true size)" }
+wordmark = { rect = [13, 38, 20, 95], reason = "2026-09-18: zcodetui logo stays (rect rev3, true size)" }
 
 [candidate.sig_masks]
 composer_cycle = { rect = [20, 3, 27, 119] }  # typewriter row 22 + cycle-boundary redraw @ true size (measured rev3)

@@ -39,7 +39,7 @@ ms = 1200
 
 [evaluate.masks.both]
 # rects re-measured 2026-10-27 rev3 at true 120x40: oc wordmark rows 14-17, zc rows 17-19, both cols 41-88
-wordmark = { rect = [13, 38, 20, 95], reason = "owner 2026-09-18: 'Our home screen zcodetui logo stays' — port AROUND, never over; logo height difference cascades into composer row offset (recorded as finding)" }
+wordmark = { rect = [13, 38, 20, 95], reason = "2026-09-18: 'Our home screen zcodetui logo stays' — port AROUND, never over; logo height difference cascades into composer row offset (recorded as finding)" }
 
 [evaluate.masks.reference]
 placeholder_oc = { rect = [21, 4, 21, 95], reason = "placeholder typewriter cycle — animated content; the cycler gets its own state manifest" }

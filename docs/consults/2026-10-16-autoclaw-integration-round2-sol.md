@@ -1,4 +1,4 @@
-**accept — Q1(c), as two explicitly separate tracks.** Standalone pi can become a usable backend for user-configured providers. It cannot make AutoClaw plan models usable. Completing the owner’s requested AutoClaw integration requires a desktop-owned external protocol host that retains product-account auth in-process.
+**accept — Q1(c), as two explicitly separate tracks.** Standalone pi can become a usable backend for user-configured providers. It cannot make AutoClaw plan models usable. Completing the requested AutoClaw integration requires a desktop-owned external protocol host that retains product-account auth in-process.
 
 This verdict uses only the staged evidence; I have not repeated its measurements.
 
@@ -22,7 +22,7 @@ This verdict uses only the staged evidence; I have not repeated its measurements
    - **(b) accept as the dependency for AutoClaw plan completion:** request an external host that exposes inference while keeping credentials inside the desktop-owned runtime.
    - **(c) accept as the practical development plan:** optional standalone pi support now; AutoClaw plan execution remains gated on that host.
 
-   Under the measured 2.0.3 interfaces and owner constraints, there is no demonstrated route to AutoClaw credits. This establishes a **missing interface**, not impossibility of future upstream implementation. Internal stream-json/ACP references establish architectural anticipation, not a callable endpoint. [M1 and M3](../evidence/2026-10-16-autoclaw-integration-measurements.md)
+   Under the measured 2.0.3 interfaces and constraints, there is no demonstrated route to AutoClaw credits. This establishes a **missing interface**, not impossibility of future upstream implementation. Internal stream-json/ACP references establish architectural anticipation, not a callable endpoint. [M1 and M3](../evidence/2026-10-16-autoclaw-integration-measurements.md)
 
    AutoClaw **does have scheduled automation**: agent prompts and registered programs, with scheduling, retries, overlap policies, and history. Those internal verbs do not supply the missing external transport.
 

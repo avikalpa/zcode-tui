@@ -1,7 +1,7 @@
 # design/ux — zcode-tui ux-corpus (ux-falsify)
 
 The runtime falsification corpus for the TUI lego. Skill: `ux-falsify`
-(dev `~/git/yggsteer/skills/ux-falsify`). The TUI adapter implementing the
+(a UX-falsification skill). The TUI adapter implementing the
 runner contract is `tools/ux/falsify.py` — PTY driver (pyte cell truth),
 PNG render layer, cell-diff judge, planted-defect selftest.
 

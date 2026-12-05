@@ -317,7 +317,7 @@
     },
     "permission.prompt.fullscreen": {
       "status": "covered",
-      "note": "0.6.36 expanded permission ask — ctrl+f toggles the card between inline and the full-viewport overlay, esc minimizes first (collapsed esc = the deny+stop owner law), footer hint flips fullscreen/minimize (the v2 SessionQuestion fullscreen arm)"
+      "note": "0.6.36 expanded permission ask — ctrl+f toggles the card between inline and the full-viewport overlay, esc minimizes first (collapsed esc = the deny+stop rule), footer hint flips fullscreen/minimize (the v2 SessionQuestion fullscreen arm)"
     },
     "permission.": {
       "status": "covered",

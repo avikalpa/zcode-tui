@@ -7,8 +7,8 @@
 // Group headers are accent + bold with a spacer row between groups, and the
 // dialog carries the reference footer hint row in v2's FooterAction grammar
 // (bold word first, subdued key after; 0.6.30 re-port fixed the inverted
-// key-first rendering) — owner ruling 2026-09-16 ("the sessions overlay of
-// opencode is more polished; copy it") supersedes the earlier no-footer
+// key-first rendering) — ruling 2026-09-16 (the reference sessions overlay is
+// more polished; copy it) supersedes the earlier no-footer
 // consult line.
 // Selection dialogs deliberately use the global keyboard hook instead of a focused
 // InputRenderable: OpenTUI can retain focus on a component that has already

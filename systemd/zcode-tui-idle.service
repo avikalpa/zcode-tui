@@ -4,7 +4,8 @@ After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/home/pi/.bun/bin/bun run /home/pi/gh/zcode-tui/src/bin/idle.ts serve --poll-s 120
+WorkingDirectory=%h/gh/zcode-tui
+ExecStart=%h/.bun/bin/bun run src/bin/idle.ts serve --poll-s 120
 Restart=always
 RestartSec=30
 

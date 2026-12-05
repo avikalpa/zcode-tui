@@ -88,7 +88,9 @@ the transition. When enabled, it:
 - hands the stored copy to the engine.
 
 The source is set in `~/.config/zcode-tui/config.json` as
-`{"auth": {"source": "<machine>", "syncAtStartup": true}}`, or with `ZCODE_TUI_AUTH_SOURCE`. A failed
+`{"auth": {"source": "<machine>", "syncAtStartup": true}}`, or with `ZCODE_TUI_AUTH_SOURCE`. There is
+no built-in source: with none configured, the sync prints a message naming both settings and does
+nothing. Use `local` for this machine. A failed
 sync never blocks start-up, and secrets never reach the log; only SHA-256 fingerprints do.
 `zcode-tui autoclaw sync`, which copied files tool by tool, was removed in 2.0.0 and now prints the
 `ygg-auth` command to use instead.
@@ -117,7 +119,8 @@ zcode-tui install selfupdate
   remote-debugging port on loopback (default 9223); `--enable` starts it.
 - `updater` writes a daily systemd timer (04:15) that runs `selfupdate`; `--off` disables it.
 - `selfupdate` fast-forwards the zcode-tui checkout (`~/gh/zcode-tui`, or `ZCODE_TUI_REPO`),
-  restarts the related user services if the code changed (never while a queued task is running),
+  restarts the related user services if the code changed (never while a queued task is running; the
+  queue-serve unit is restarted only when `ZCODE_TUI_SERVE_UNIT` names it),
   and refreshes the apps when a download URL is configured.
 
 Downloads happen only from a `--file` or `--url` you give, or from `ZCODE_INSTALL_URL` and

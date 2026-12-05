@@ -1,4 +1,4 @@
-// Headless UX acceptance for wave 0.6.6 (owner report 2026-09-16):
+// Headless UX acceptance for wave 0.6.6 (report 2026-09-16):
 //   1. the composer types on home, after new-session, after dialog close,
 //      and — the reported dead case — after open() resumes a session;
 //   2. the sessions dialog carries the reference polish (accent date

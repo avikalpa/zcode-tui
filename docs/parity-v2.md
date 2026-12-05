@@ -1,6 +1,6 @@
 # opencode v2 parity ledger
 
-## ★ PRIME DOCTRINE (owner, 2026-09-17 23:34 — supersedes all earlier UX invention)
+## ★ PRIME DOCTRINE (2026-09-17 23:34 — supersedes all earlier UX invention)
 
 **COPY opencode v2 (latest stable code) instead of inventing ANY UX. ONLY the
 wiring — adapting v2's surfaces to the zcode protocol/backend — is our
@@ -23,7 +23,7 @@ the port map IS the headers. Update the ledger AFTER EVERY WAVE — a line
 moves from Remaining to Shipped only with the wave version that shipped it.
 
 Historical non-parities (model discovery updated 2026-10-23 below): model execution allowlist, provider_connect /
-console_org, and the zcodetui wordmark on the home screen (owner 2026-09-18:
+console_org, and the zcodetui wordmark on the home screen (2026-09-18:
 "Our home screen zcodetui logo stays btw" — a v2 session-destination home
 ports AROUND the logo, never over it).
 
@@ -57,7 +57,7 @@ main merge is part of this lane.
 
 ## 2026-10-24 UX parity sitting 3 (lane; never merged here)
 
-Reference remains the owner-selected OpenCode `v2ref`
+Reference remains the selected OpenCode `v2ref`
 `b084acc55ea2cdb50e9c2ec49a8d9ab3608d43ad`; this does not re-pin the vendor tree.
 
 - Unit 1: restored the production-session `/thinking` keystroke regression.
@@ -156,7 +156,7 @@ See [sittings 3–4 decisions](../design/02-ux-parity.md).
   footer hint grammar is verbatim (ctrl+f fullscreen|minimize flipping
   with the arm, ⇆ select, enter confirm). Escape follows the v2 dismiss
   law MINIMIZE-FIRST; a collapsed escape keeps our deny+stopTurn interrupt
-  law (owner, 2026-09-17) and the hidden y/a/n accelerators stay.
+  law (2026-09-17) and the hidden y/a/n accelerators stay.
   Collapsed card geometry unchanged.
 - ~~**prompt.images.view / dialog-image-preview**~~ SHIPPED 0.6.35 — the
   attachments family, ported off the vendored local-attachment.ts +
@@ -363,7 +363,7 @@ See [sittings 3–4 decisions](../design/02-ux-parity.md).
    logo + prompt + the home.footer status row (⊙ N MCP / plugins-failed /
    version) — there is NO session-destination recent-sessions front page
    upstream (grep-verified routes/home.tsx). The footer MCP half is ported
-   (0.6.26); the plugins half has no plane here. ⚠ owner 2026-09-18: the
+   (0.6.26); the plugins half has no plane here. ⚠ 2026-09-18: the
    zcodetui LOGO STAYS.
 5. ~~Footer hint rows~~ RE-PORTED 0.6.30 — the diff found the rendering
    INVERTED: v2's FooterAction puts the WORD first in bold and the KEY
@@ -455,7 +455,7 @@ on the clean lane is what separates them.
   leader-q). Locale.time ported (toLocaleTimeString timeStyle short — Bun
   ICU renders `8:23 AM` verbatim).
 
-## Stage microscope (0.6.38 — dream ACK-c4026a1ec6)
+## Stage microscope (0.6.38)
 
 `tools/pty-proof.py BINARY --stage FAM [--dumps DIR]` runs boot-closure +
 ONE family and exits with the FAMILY verdict — one harness spawn,
@@ -478,7 +478,7 @@ run is untouched (the instrumentation is inert without the flags).
 - Dumps fire on screen CHANGE (hash of the pyte display), capped at 999;
   RAW bytes land in `raw.bin` at teardown, and the teardown also kills any
   leftover harness even when a slice raises.
-- Proof (2026-09-19, dev, dist at lane e0d3e70): `--stage H` (requires
+- Proof (2026-09-19, headless host, dist at lane e0d3e70): `--stage H` (requires
   path + teardown + dumps), `--stage DF` (own-spawn path) 13/13, and
   `--stage PF` (the motivating case, one real turn) 5/5 with 69 dumps —
   verdicts agreeing with the full proof's series; full-run stability x2
@@ -582,7 +582,7 @@ run is untouched (the instrumentation is inert without the flags).
     bar, devtools-bar.tsx:433 — no palette/slash command) and the
     experiments[] array is EMPTY at v2.0.8; dev-facing, nothing to port.
   - **integration** — the dialog IS provider.connect (app.tsx "Connect an
-    integration", /connect): OWNER NON-PARITY by the 2026-09-17 law.
+    integration", /connect): NON-PARITY by the 2026-09-17 law.
   - **config** — dialog-config = opencode.settings, SHIPPED 0.6.27.
   - **debug (opencode.debug, app.debug, app.console, dialog-debug)** —
     v2 devtools surfaces; dev-facing, nothing to port.
@@ -656,7 +656,7 @@ run is untouched (the instrumentation is inert without the flags).
 
 ## Maintenance law
 
-Owner directive 2026-09-17: after EVERY UX iteration, re-write the Remaining
+Directive 2026-09-17: after EVERY UX iteration, re-write the Remaining
 section to the truth (move lines to Shipped with the wave version, re-pull
 upstream when it releases) — continue until this file's Remaining is empty
 (modulo the non-parities and host-verb blocks).

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   parseCooldownMs, backoffMs, isPeak, minutesToPeak, minutesToPeakEnd, maxRunMinutes,
-  classifyFailure, sha256, rerouteTask, ROUTES, type RouteName,
+  classifyFailure, sha256, rerouteTask, ROUTES, resolveRemoteHost, type RouteName,
 } from "./core";
 import { QueueServer, openDb, buildCommand, queueRuntimeIdentity, type SpawnFn } from "../bin/queue";
 
@@ -108,7 +108,10 @@ describe("classifyFailure", () => {
 // ---------------------------------------------------------------------------
 
 let dir: string;
-beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "ztq-test-")); });
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "ztq-test-"));
+  process.env.ZCODE_TUI_REMOTE_HOST = "desk-host"; // remote routes need a configured ssh host
+});
 
 function makeServer(spawnFn: SpawnFn, now: () => number, routes: RouteName[] = ["opencode-free", "codex", "zai-coding-plan", "zai-offpeak"]) {
   const db = openDb(dir);
@@ -265,16 +268,26 @@ describe("buildCommand", () => {
     expect(cmd.cmd.join(" ")).toContain("--max-run-min 145");
     expect(cmd.cmd.join(" ")).toContain("run.ts");
   });
-  test("zai-offpeak rides ssh to jojo with prompt on stdin", () => {
+  test("zai-offpeak rides ssh to the configured remote host with prompt on stdin", () => {
+    const prev = process.env.ZCODE_TUI_REMOTE_HOST;
+    process.env.ZCODE_TUI_REMOTE_HOST = "desk-host";
+    try {
     const built = buildCommand(
       { route: "zai-offpeak", title: "hello", workspace: "/tmp", model: "", prompt: "do the thing" } as never,
       { repo: "/repo", stateDir: "/st", promptFile: "/st/p.md", runLog: "/st/r.json", budgetMin: 0 },
     );
     expect(built.cmd[0]).toBe("ssh");
-    expect(built.cmd).toContain("jojo"); // host after the keepalive options
+    expect(built.cmd).toContain("desk-host"); // host after the keepalive options
     expect(built.cmd.join(" ")).toContain("ServerAliveInterval=15");
     expect(built.cmd.join(" ")).toContain("idle.ts create");
     expect(built.stdin).toBe("do the thing");
+    } finally {
+      if (prev === undefined) delete process.env.ZCODE_TUI_REMOTE_HOST; else process.env.ZCODE_TUI_REMOTE_HOST = prev;
+    }
+  });
+  test("remote routes fail with a clear message when no remote host is configured", () => {
+    expect(() => resolveRemoteHost({})).toThrow(/ZCODE_TUI_REMOTE_HOST is not set/);
+    expect(resolveRemoteHost({ ZCODE_TUI_REMOTE_HOST: " desk-host " })).toBe("desk-host");
   });
   test("opencode-free default model", () => {
     const built = buildCommand(
@@ -293,7 +306,7 @@ describe("buildCommand", () => {
 afterEach(() => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* temp */ } });
 
 // ---------------------------------------------------------------------------
-// BUG-001: stall handling + GLM-5.3 routing law (owner 2026-10-24)
+// BUG-001: stall handling + GLM-5.3 routing law (2026-10-24)
 // ---------------------------------------------------------------------------
 
 import { buildModelRef, fallbackOnQuotaRefusal, DEFAULT_PROVIDER } from "../bin/run";
@@ -327,7 +340,7 @@ describe("BUG-001 stalled dispatch is requeued, never billed as failed", () => {
   });
 });
 
-describe("GLM-5.3 routing law (owner 2026-10-24)", () => {
+describe("GLM-5.3 routing law (2026-10-24)", () => {
   test("model ref builder injects max reasoning and the resolved provider", () => {
     expect(buildModelRef("", "zai")).toEqual({ modelId: "", providerId: "zai", options: { reasoningLevel: "max" } });
     const ref = buildModelRef('{"modelId":"GLM-5.3","providerId":"zai-api"}', "x");

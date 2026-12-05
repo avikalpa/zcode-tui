@@ -1,4 +1,4 @@
-// Startup auth sync — RETIRED AS THE DEFAULT in 2.0.0 (owner 2026-10-25):
+// Startup auth sync — RETIRED AS THE DEFAULT in 2.0.0 (2026-10-25):
 // fleet auth replication is ygg-auth's job (--harness zcode|autoclaw) with
 // provenance/lineage. This module's pull-and-heal plane survives only behind
 // ZCODE_TUI_AUTH_SYNC=1 (one-transition escape hatch). Default behavior is a
@@ -27,7 +27,10 @@ export const V2_PROVIDER_CONFIG = ".zcode/v2/provider_config.json";
 export const CLI_CONFIG = ".zcode/cli/config.json";
 export const AUTH_SOURCE_ENV = "ZCODE_TUI_AUTH_SOURCE";
 export const LEGACY_SYNC_ENV = "ZCODE_TUI_AUTH_SYNC";
-export const DEFAULT_AUTH_SOURCE = "jojo";
+/** Printed when the legacy sync plane runs with no configured source. */
+export const AUTH_SOURCE_UNSET_MESSAGE =
+  `zcode-tui: no auth source configured — set ${AUTH_SOURCE_ENV} or "auth.source" in ` +
+  `~/.config/zcode-tui/config.json to "local" or the host name that holds the auth SSOT`;
 
 /** The backend's provider-config handoff prefers the LOCAL machine settings
  * (replicated by ygg-auth); null when this host has none. */
@@ -37,7 +40,7 @@ export function localProviderConfigPath(home = process.env.HOME ?? ""): string |
 }
 
 export interface AuthConfig {
-  /** "local" | a host name (the SSOT holder). Fleet default: jojo. */
+  /** "local" | a host name (the SSOT holder). Empty string = not configured. */
   source: string;
   syncAtStartup: boolean;
 }
@@ -81,7 +84,7 @@ export function loadAuthConfig(home = process.env.HOME ?? ""): AuthConfig {
     // first boot or unreadable — defaults below
   }
   return {
-    source: envSource ?? fromFile.source ?? DEFAULT_AUTH_SOURCE,
+    source: envSource ?? fromFile.source ?? "",
     syncAtStartup: fromFile.syncAtStartup ?? true,
   };
 }
@@ -200,6 +203,10 @@ export function syncAuthAtStartup(deps: SyncDeps = {}): SyncedAuth | null {
   if (!home) return null;
   const cfg = loadAuthConfig(home);
   if (!cfg.syncAtStartup) return null;
+  if (!cfg.source) {
+    console.error(AUTH_SOURCE_UNSET_MESSAGE);
+    return null;
+  }
   const cdir = deps.configDir ?? configDir(home);
   const fetch = sourceIsLocal(cfg.source)
     ? (rel: string) => localFetch(home, rel)
@@ -243,7 +250,7 @@ export function syncAuthAtStartup(deps: SyncDeps = {}): SyncedAuth | null {
   return { source: cfg.source, fingerprint: fp, providerConfigPath: storedPath, healedMachineSettings };
 }
 
-// Headless verbs' auth gate. 2.0.0 (owner 2026-10-25): the automatic
+// Headless verbs' auth gate. 2.0.0 (2026-10-25): the automatic
 // pull-and-heal plane is retired — ygg-auth (--harness zcode|autoclaw) owns
 // fleet replication with provenance. Default behavior: a passive pointer that
 // speaks ONLY when this host is actually missing an auth file. The legacy
@@ -285,6 +292,10 @@ export function syncAutoclawPlan(deps: SyncDeps = {}): PlanSyncResult | null {
   if (!home) return null;
   const cfg = loadAuthConfig(home);
   if (!cfg.syncAtStartup) return null;
+  if (!cfg.source) {
+    console.error(AUTH_SOURCE_UNSET_MESSAGE);
+    return null;
+  }
   const fetch = sourceIsLocal(cfg.source)
     ? (rel: string) => localFetch(home, rel)
     : (rel: string) => (deps.fetchRemote ?? sshFetch)(cfg.source, join("$HOME", rel));

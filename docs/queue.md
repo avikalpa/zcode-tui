@@ -106,8 +106,9 @@ GLM-5.3-Flash at the highest reasoning level, and `autoclaw` uses `zai_glm-5.3-f
 dispatcher fills these in itself, because a task with an empty model was once silently run on the
 engine's own default instead.
 
-The `zai-offpeak` route and the older `autoclaw` path reach a fixed desktop machine over SSH; its
-name is currently set in `src/queue/core.ts`. The `autoclaw` route runs locally when
+The `zai-offpeak` route and the older `autoclaw` path reach the desktop machine over SSH; the ssh host
+name comes from the `ZCODE_TUI_REMOTE_HOST` environment variable (there is no default, and a
+dispatch to these routes fails with a message naming the variable when it is unset). The `autoclaw` route runs locally when
 `~/.config/zcode-tui/autoclaw-plan.json` exists, and is marked unavailable otherwise; the plan file
 comes from `zcode-tui autoclaw setup` on a machine where the official app is signed in, and this
 repository ships no logins or application code. When the AutoClaw service answers that it is busy

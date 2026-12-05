@@ -1,6 +1,6 @@
 # UX parity sittings 3–4
 
-Reference: the owner-selected OpenCode v2ref at
+Reference: the selected OpenCode v2ref at
 `b084acc55ea2cdb50e9c2ec49a8d9ab3608d43ad`. Source comparison is local;
 no upstream version change or whole-app parity claim is implied.
 

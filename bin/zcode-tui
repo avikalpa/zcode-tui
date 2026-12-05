@@ -18,7 +18,7 @@ if (args.includes("--version") || args.includes("-V") || !process.stdin.isTTY) {
   console.log(`zcode-tui ${version}`);
   if (args.includes("--version") || args.includes("-V")) process.exit(0);
 }
-// Headless worker verbs: no TTY needed — run (one session, owner directive
+// Headless worker verbs: no TTY needed — run (one session, directive
 // 2026-10-21), queue (fleet worker queue, 2026-10-22), idle (ZCode idle-time
 // tasks client), autoclaw (AutoClaw plan driver, 2026-10-23), install (fleet
 // plan-harness installer, 2.0.0 2026-10-25). All execute under bun straight

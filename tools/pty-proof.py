@@ -82,7 +82,7 @@ def kill(pid):
         os.waitpid(pid, 0)
     except ProcessLookupError:
         pass
-# ==== --stage microscope runner (dream ACK-c4026a1ec6, wave 0.6.38).
+# ==== --stage microscope runner (wave 0.6.38).
 # The no-arg full run below is untouched; --stage FAM [--dumps DIR] execs
 # boot-closure + ONE family slice (the '# ==== FAM:' markers below are the
 # only structure it adds) so the stage bodies stay the SSOT. Per-state-
@@ -797,7 +797,7 @@ else:
 # ==== FAM:SKM requires BOOT ==== (stash is deterministic; K/M poll the live catalog)
 # ---- S/K/M-series: the stash family, skills selector, MCP list (v2 ports) ----
 # The stash store is exercised from EMPTY so the proof cannot see or leave
-# the owner's real stashed drafts; S0-S4 are deterministic (no backend).
+# a real user's stashed drafts; S0-S4 are deterministic (no backend).
 # K/M need the live catalog (workspace-scoped methods), hence the alive guard.
 try:
     os.remove(os.path.expanduser("~/.config/zcode-tui/prompt-stash.jsonl"))
@@ -1330,7 +1330,7 @@ else:
 # precedent); the series then drives the expanded arm: ctrl+f toggles the
 # ask card between the inline card and the full-viewport overlay, escape
 # MINIMIZES first (the v2 dismiss law), and only a collapsed escape
-# dismisses (deny + stop, the owner interrupt law).
+# dismisses (deny + stop, the interrupt law).
 
 PF_LABELS = (
     "PF-pre the fullscreen-ask TUI boots",

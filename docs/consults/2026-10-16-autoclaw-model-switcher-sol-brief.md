@@ -1,16 +1,15 @@
 # CONSULT — zcode-tui: add an AutoClaw model switcher / plans (sol HIGH)
 
-You are sol HIGH (reasoning/instruct seat; owner ruling: implementation architecture
-decisions go to sol/GLM, never gemini).
+You are sol HIGH (reasoning/instruct seat).
 
-## Owner ask (verbatim intent)
-"zcode-tui should have an AutoClaw model switcher too. In other words, ZCode
-Coding Plan, ZCode Starter Plan and AutoClaw Plans in the model selector.
-Discuss the implementation, note on the message board, and start working on it."
+## Ask
+zcode-tui should have an AutoClaw model switcher too: ZCode Coding Plan, ZCode
+Starter Plan and AutoClaw Plans in the model selector. Discuss the implementation,
+record a short status note, and start working on it.
 
-## What EXISTS (all measured 2026-10-16 on jojo; cite these exact facts)
+## What EXISTS (all measured 2026-10-16 on the desktop host; cite these exact facts)
 
-### zcode-tui (repo ~/gh/zcode-tui, TS + @opentui react; GPL-3.0)
+### zcode-tui (TS + @opentui react; GPL-3.0)
 - It is an UNOFFICIAL ZCode client. It spawns the ZCode desktop's own app-server:
   `ELECTRON_RUN_AS_NODE=1 /opt/ZCode/zcode /opt/ZCode/resources/glm/zcode.cjs
   app-server` (client.ts ELECTRON_BIN="/opt/ZCode/zcode", RUNTIME_CJS=
@@ -26,7 +25,7 @@ Discuss the implementation, note on the message board, and start working on it."
   modelCatalog but deliberately IGNORES the runtime catalog and uses only the
   allowlist ("the runtime catalog must never re-introduce paid models here").
   setModel sends `session/setModel {sessionId, model:{providerId, modelId}}`.
-- The owner has ALREADY wired two "plans" concepts into the ZCode runtime:
+- The user has ALREADY wired two "plans" concepts into the ZCode runtime:
   `~/.zcode/v2/coding-plan-cache.json` carries entitlement states
   (builtin:zai-coding-plan available; builtin:zai-start-plan unavailable
   "coding_plan_not_entitled"; builtin:bigmodel-coding-plan/start-plan
@@ -74,7 +73,7 @@ Q1 FEASIBILITY / ROUTE. Three candidate shapes:
       piece.
   (C) UI-only first: show the AutoClaw plans/models in the selector READ-ONLY
       (from remote-snapshot.json + coding-plan-cache.json entitlements), labelled
-      "AutoClaw (desktop) — not switchable from this TUI", so the owner sees the
+      "AutoClaw (desktop) — not switchable from this TUI", so the user sees the
       unified plan picture without a false promise.
   Which ships first, and what is the honest end-state? Be explicit about what is
   IMPOSSIBLE without upstream vs what is merely unwritten.
@@ -82,7 +81,7 @@ Q1 FEASIBILITY / ROUTE. Three candidate shapes:
 Q2 SHAPE OF THE SELECTOR. If models from multiple plans coexist: flat list with
   plan-prefixed labels ("ZCode Coding Plan / GLM-5.3", "AutoClaw / GLM-5.3-Flash")
   vs grouped sections vs a plan-then-model two-step? What must the label carry so
-  the owner can tell which account/plan meters the spend (AutoClaw credits vs
+  the user can tell which account/plan meters the spend (AutoClaw credits vs
   ZCode coding plan are DIFFERENT meters)? Consider the creditConsumptionLevel
   field AutoClaw exposes.
 
@@ -92,8 +91,7 @@ Q3 GUARDRAILS. The existing allowlist exists because the runtime catalog once
   (read coding-plan-cache.json)? Never-send-a-model-the-resolver-would-reject?
   Give the rule.
 
-Q4 WHAT TO NOTE ON THE MESSAGE BOARD. One short post (the owner asked for a board
-  note). Give its gist: decision, what ships now, what is blocked on upstream.
+Q4 WHAT TO NOTE IN THE STATUS NOTE. One short post. Give its gist: decision, what ships now, what is blocked on upstream.
 
 Q5 PLAN + FALSIFIERS. A minimal ordered slice list (max 3) with effect-level
   proof for each and the cheapest falsifier that would kill it.

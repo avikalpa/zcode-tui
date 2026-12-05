@@ -84,7 +84,7 @@ async function cmdCreate(v: Record<string, string | boolean | undefined>) {
   const workspace = v.workspace ? String(v.workspace) : process.cwd();
   const out = v.out ? String(v.out) : "/tmp/zt-idle-create-transcript.json";
   const modelArg = v.model ? String(v.model) : "";
-  // Owner directive 2026-10-23: idle dreamers run FULL ACCESS by default
+  // Directive 2026-10-23: idle dreamers run FULL ACCESS by default
   // (yolo); every other mode is an explicit opt-down via --permission-mode.
   const permissionMode = v["permission-mode"] ? String(v["permission-mode"]) : "yolo";
   const PERMITTED = ["build", "edit", "plan", "yolo", "guarded"];
@@ -95,7 +95,7 @@ async function cmdCreate(v: Record<string, string | boolean | undefined>) {
 
   // --direct: register the ticket ourselves (local row + gateway POST) with
   // no CLI session — version-independent (the OffPeakCreate schema moved
-  // between zcode 3.11 and 3.16; dev FATALed on it 2026-10-25) and ~0 tokens
+  // between zcode 3.11 and 3.16; an older host FATALed on it 2026-10-25) and ~0 tokens
   // instead of the ~600k the OffPeakCreate driver spends.
   if (v.direct) {
     const reg = await registerOffPeakTask({
@@ -163,7 +163,7 @@ async function cmdCreate(v: Record<string, string | boolean | undefined>) {
   try {
     const resumeArg = v.resume ? String(v.resume) : "";
     if (resumeArg) {
-      // Probe shape (owner 2026-10-23): resume a long-completed session —
+      // Probe shape (2026-10-23): resume a long-completed session —
       // its server-side state is stable, so the ticket service's
       // "verify this session has no pending idle task" lookup can resolve.
       sessionId = resumeArg;
@@ -210,7 +210,7 @@ async function cmdCreate(v: Record<string, string | boolean | undefined>) {
       console.error(`idle create: warm-up turn settled (${Date.now() - w0}ms, turnEnded=${turnEnded})`);
     }
     const brief = [
-      "You are being driven programmatically by zcode-tui (fleet worker).",
+      "You are being driven programmatically by zcode-tui (queue worker).",
       "Call the tool EXACTLY named OffPeakCreate NOW (never CronCreate, never any other create/schedule tool).",
       "If OffPeakCreate is not in your tool list, reply with exactly OFFPEAK-MISSING and stop.",
       "Arguments:",
@@ -331,13 +331,15 @@ async function cmdPoll(json: boolean) {
   return 0;
 }
 
-// Fleet single-flight admission (sol DD verdict 3, 2026-10-27): the local
+// Fleet single-flight admission (2026-10-27): the local
 // claim_running only coordinates workers sharing ONE index — three hosts hold
 // three databases, and nothing server-side serializes granted tickets we can
-// see. The fleet-shared dataset gives us a portable mkdir lock: one idle exec
+// see. A directory shared between hosts gives us a portable mkdir lock: one idle exec
 // account-wide at a time, stale stamp stealable after 3h (crash tolerance).
+// Point ZTQ_FLEET_LOCK_DIR at a shared directory to serialize across hosts; the
+// default is a per-host state directory (single-flight on this host only).
 const FLEET_LOCK_ROOT = () =>
-  process.env.ZTQ_FLEET_LOCK_DIR ?? join(homedir(), "data", "fleet-locks");
+  process.env.ZTQ_FLEET_LOCK_DIR ?? join(homedir(), ".local", "state", "zcode-tui", "locks");
 
 function acquireFleetExecLock(ticket: string): boolean {
   const root = join(FLEET_LOCK_ROOT(), "ztq-idle-exec");
@@ -446,7 +448,7 @@ async function cmdExec(v: Record<string, string | boolean | undefined>): Promise
   if (!cli) { console.error("idle exec: pi harness not found (appimage or `--vendor` install)"); return 2; }
   // Claim only after every precondition passed (measured 2026-10-26: a claim
   // taken before the harness check wedged the row claimed on an early bail —
-  // oc's first READY ticket stalled one tick). From here on, every exit path
+  // a headless host's first READY ticket stalled one tick). From here on, every exit path
   // below either completes, fails terminally, or releases explicitly.
   if (!claimLocalTask(row.offPeakTaskId)) {
     console.error(`idle exec: row ${row.offPeakTaskId} already claimed (claim_running=1) — another executor owns it`);
@@ -479,7 +481,7 @@ async function cmdExec(v: Record<string, string | boolean | undefined>): Promise
           const doc = JSON.parse(payload) as Record<string, unknown>;
           doc.metadata ??= { user_id: "zcode-tui-worker" };
           doc.tool_choice ??= { type: "auto" };
-          doc.output_config ??= { effort: "max" }; // owner law: MAX thinking on all plans
+          doc.output_config ??= { effort: "max" }; // rule: MAX thinking on all plans
           payload = JSON.stringify(doc);
         } catch { /* non-JSON body — forward as-is */ }
         let res = await offPeakMessages(target.serverTicketId, payload);
@@ -522,7 +524,7 @@ async function cmdExec(v: Record<string, string | boolean | undefined>): Promise
         // reasoning:false — pi then omits the `thinking` field, which the
         // off-peak gateway rejects with 3001 parameter error (measured:
         // canary/T-037/canary-retry all died on it, 2026-10-23).
-        // Owner law: MAX thinking everywhere. reasoning:true makes pi emit the
+        // rule: MAX thinking everywhere. reasoning:true makes pi emit the
         // thinking field; the proxy pairs it with output_config effort:max.
         models: [{ id: model, name: model, reasoning: true, contextWindow: 262_144, maxTokens: 32_768 }],
       } },
@@ -532,7 +534,7 @@ async function cmdExec(v: Record<string, string | boolean | undefined>): Promise
     // Runtime pin (measured 2026-10-27): when the serve runs from a compiled
     // binary, process.execPath is THAT binary — after a mv-deploy it reads
     // "(deleted)" and every spawn dies ENOENT in 0.04s while polling keeps
-    // working (the phantom-completed class, jojo). The stable JS runtime is
+    // working (the phantom-completed class). The stable JS runtime is
     // the host's own bun; fall back to self only when it is absent.
     const selfBin = process.execPath;
     const stableBun = join(homedir(), ".bun", "bin", "bun");
@@ -716,7 +718,7 @@ export async function main(): Promise<void> {
     console.error("  quota [--json]    # availability + free-tier reset time (gateway)");
     console.error("  create --prompt-file F [--workspace W] [--title T] [--model M]");
     console.error("         [--permission-mode yolo|build|edit|plan|guarded] [--json]");
-    console.error("         (permission-mode defaults to yolo - full access, owner directive 2026-10-23)");
+    console.error("         (permission-mode defaults to yolo - full access, directive 2026-10-23)");
     console.error("  poll [--json]     # refresh ticket states for local rows (+ orphan adoption)");
     console.error("  exec [--task T | --ticket N] [--model M] [--workspace W] [--out O] [--max-minutes N]");
     console.error("                    # execute a READY ticket through the off-peak gateway (pi agent)");

@@ -1,5 +1,5 @@
 // zcode-tui install — put the official plan harnesses on a host, the way the
-// fleet wants them (2.0.0, owner 2026-10-25).
+// fleet wants them (2.0.0, 2026-10-25).
 //
 // Architecture this serves (docs/installing.md): the official ZCode and
 // AutoClaw apps are the plan SSOTs; they run headless (xvfb) where no display
@@ -231,14 +231,17 @@ WantedBy=default.target
 }
 
 // ---------------------------------------------------------------------------
-// The dependency self-update plane (owner 2026-10-26): the fleet's installs
+// The dependency self-update plane (2026-10-26): existing installs
 // are done, so a daily service+timer keeps the zcode-tui dependency stack
 // current — zcode-tui itself (git main + unit restarts) and, when the owner
 // has supplied vendor URLs, the ZCode deb and the AutoClaw AppImage.
 // ---------------------------------------------------------------------------
 
 const REPO_DIR = process.env.ZCODE_TUI_REPO ?? join(homedir(), "gh", "zcode-tui");
-const UNITS = ["ztq-autoclaw-proxy", "ztq-serve-dev4"];
+// Name of the user unit that runs `queue serve` on this host (no default: unit
+// naming is per-host configuration). Set ZCODE_TUI_SERVE_UNIT to include it.
+const SERVE_UNIT = process.env.ZCODE_TUI_SERVE_UNIT;
+const UNITS = ["ztq-autoclaw-proxy", ...(SERVE_UNIT ? [SERVE_UNIT] : [])];
 
 async function cmdSelfUpdate(_v: Record<string, string | boolean | undefined>): Promise<number> {
   const log = (m: string) => console.log(`dep-update: ${m}`);
@@ -264,7 +267,7 @@ async function cmdSelfUpdate(_v: Record<string, string | boolean | undefined>): 
     for (const unit of UNITS) {
       const chk = await sh(["systemctl", "--user", "is-active", unit]);
       if (chk.out.trim() !== "active") continue;
-      if (unit.endsWith("-dev4") && running > 0) { log(`serve ${unit}: ${running} running task(s) — restart deferred to the watcher`); continue; }
+      if (unit === SERVE_UNIT && running > 0) { log(`serve ${unit}: ${running} running task(s) — restart deferred to the watcher`); continue; }
       await sh(["systemctl", "--user", "restart", unit]);
       log(`restarted ${unit} (code changed)`);
     }

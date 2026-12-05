@@ -1,4 +1,4 @@
-// zcode-tui queue — the fleet worker queue (owner directive 2026-10-22).
+// zcode-tui queue — the worker queue (directive 2026-10-22).
 // Native in-repo dispatcher: enqueue/list/status/serve. Fault tolerance:
 // per-task attempt cap 3, refusal-cooldown parsing ("...in X hr Y min" →
 // schedule), 30/60/120s+jitter backoff, one in-flight dispatch per route,
@@ -12,7 +12,7 @@
 //   zcode-tui queue serve [--poll-ms N] [--routes A,B] [--dry-run]
 //
 // Route policy (peak window Mon-Fri 11:30-15:30 IST blocks zai-coding-plan
-// and autoclaw) mirrors tools/zai_peak_window.py — see src/queue/core.ts.
+// and autoclaw) mirrors the fleet peak-window tool — see src/queue/core.ts.
 import { parseArgs } from "node:util";
 import { mkdirSync, appendFileSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync, openSync, writeSync, closeSync, unlinkSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -21,7 +21,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Database } from "bun:sqlite";
 import {
-  ROUTES, ROUTE_NAMES, TERMINAL_STATUSES,
+  ROUTES, ROUTE_NAMES, TERMINAL_STATUSES, resolveRemoteHost,
   isPeak, minutesToPeak, minutesToPeakEnd, maxRunMinutes,
   classifyFailure, sha256, SCHEMA_SQL, rmTask,
   type RouteName, type TaskRow,
@@ -160,7 +160,7 @@ export function cmdEnqueue(db: Database, v: Record<string, string | boolean | un
   // enforce the desktop's per-route taskTimeoutMin (zai-coding-plan = 60min,
   // mined from its route config) — a known healthy-dream killer. Surface the
   // cap at admission so long work is routed deliberately; the raise/override
-  // decision itself stays owner-gated in the ledger.
+  // decision itself stays human-gated in the ledger.
   if (route === "zai-coding-plan") {
     console.error("queue: NOTE — route 'zai-coding-plan' caps task runtime at 60min (desktop taskTimeoutMin); longer work belongs on the idle route or must be split.");
   }
@@ -301,7 +301,7 @@ function writePromptFile(stateDir: string, task: TaskRow): string {
   return f;
 }
 
-/** Build the dispatch command for a task. Remote routes ride ssh (dev→jojo). */
+/** Build the dispatch command for a task. Remote routes ride ssh to `ZCODE_TUI_REMOTE_HOST`. */
 export function buildCommand(
   task: TaskRow,
   ctx: { repo: string; stateDir: string; promptFile: string; runLog: string; budgetMin: number },
@@ -315,7 +315,7 @@ export function buildCommand(
       const cmd = [bun, join(ctx.repo, "src/bin/run.ts"),
         "--content-file", ctx.promptFile, "--workspace", task.workspace, "--out", ctx.runLog, "--unattended",
         "--collect-ms", "5400000"];
-      // Owner law 2026-10-24: GLM-5.3 FULL is start-plan-only — regular
+      // rule 2026-10-24: GLM-5.3 FULL is start-plan-only — regular
       // coding-plan dreams run GLM-5.3-Flash at max reasoning. Big dreams
       // that earn the full model pass an explicit --model ref.
       const model = task.model
@@ -325,14 +325,14 @@ export function buildCommand(
       return { cmd, cwd: ctx.repo };
     }
     case "zai-offpeak": {
-      // Runs against jojo (ticket + row land in jojo's task index; jojo's
+      // Runs against the remote host (ticket + row land in its task index; its
       // desktop/runtime executes queued tickets). Prompt rides stdin.
       // Keepalives: a bare rc=255 (dropped ssh) killed a live attempt once.
       const inner = [
         `cd ${ctx.repo} && ${bun} run src/bin/idle.ts create`,
         // --direct registers the ticket with the gateway ourselves: the
-        // OffPeakCreate schema moved between zcode 3.11 and 3.16 (dev
-        // FATALed 2026-10-25) and the driver session burns ~600k tokens
+        // OffPeakCreate schema moved between zcode 3.11 and 3.16 (an
+        // older host FATALed 2026-10-25) and the driver session burns ~600k tokens
         "--direct", "--prompt-file", "-", "--out", ctx.runLog, "--json",
         "--workspace", task.workspace,
       ];
@@ -344,7 +344,7 @@ export function buildCommand(
         "-o", "ServerAliveInterval=15",
         "-o", "ServerAliveCountMax=4",
         "-o", "ConnectTimeout=10",
-        ROUTES["zai-offpeak"].remoteHost!,
+        resolveRemoteHost(),
         inner.join(" "),
       ];
       return { cmd, cwd: ctx.repo, stdin: task.prompt };
@@ -371,7 +371,7 @@ export function buildCommand(
         // route default applies here too — the legacy branch below already
         // did; a bare dispatch silently ran the catalog's first model
         // (zai_auto) instead of the pinned GLM-5.3-Flash (measured 2026-10-25,
-        // dev serve) — the same config-default fault class core.ts documents
+        // on a serve host) — the same config-default fault class core.ts documents
         const localModel = task.model || ROUTES["autoclaw"].defaultModel;
         if (localModel) local.push("--model", localModel);
         return { cmd: local, cwd: task.workspace, stdin: `${UNATTENDED_PREAMBLE}\n\n${task.prompt}` };
@@ -391,7 +391,7 @@ export function buildCommand(
         "-o", "ServerAliveInterval=15",
         "-o", "ServerAliveCountMax=4",
         "-o", "ConnectTimeout=10",
-        "jojo",
+        resolveRemoteHost(),
         inner.join(" "),
       ];
       return { cmd, cwd: ctx.repo, stdin: `${UNATTENDED_PREAMBLE}\n\n${task.prompt}` };
@@ -666,7 +666,7 @@ export class QueueServer {
     const durMs = this.now() - n0;
     const tail = `${res.stdout}\n${res.stderr}`.slice(-8192);
 
-    // BUG-001 (nuclear class, owner 2026-10-24): a killed/timed-out dispatch
+    // BUG-001 (nuclear class, 2026-10-24): a killed/timed-out dispatch
     // is a STALL, not a terminal verdict — requeue it honestly so the work
     // resumes instead of dying mid-flight or being billed as failed.
     if (res.timedOut || res.signal === "SIGTERM" || res.signal === "SIGKILL") {
@@ -918,7 +918,7 @@ export async function main() {
       break;
     }
     case "list":
-    case "ls": cmdList(db, Boolean(values.json)); break; // `ls` = the easy daily verb (owner, 2026-10-25)
+    case "ls": cmdList(db, Boolean(values.json)); break; // `ls` = the easy daily verb (2026-10-25)
     case "status": cmdStatus(db, Boolean(values.json), stateDir); break;
     case "serve": {
       // BUG-001 (measured: the transcript truncation + double dispatch): two

@@ -11,6 +11,7 @@ import {
   extractProviderApiKey,
   sourceIsLocal,
   AUTH_SOURCE_ENV,
+  AUTH_SOURCE_UNSET_MESSAGE,
   LEGACY_SYNC_ENV,
   localProviderConfigPath,
   type SyncDeps,
@@ -32,7 +33,7 @@ let home: string;
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), "zcode-tui-auth-"));
-  delete process.env[AUTH_SOURCE_ENV];
+  process.env[AUTH_SOURCE_ENV] = "peer-host"; // there is no built-in default source
   // The behavior tests below exercise the LEGACY plane explicitly — 2.0.0
   // gates it behind this env var.
   process.env[LEGACY_SYNC_ENV] = "1";
@@ -45,8 +46,8 @@ afterEach(() => {
 });
 
 function deps(extra: Partial<SyncDeps> = {}): SyncDeps {
-  // The default source may be a remote host. Never let a fixture test reach
-  // the real fleet or read a real account key.
+  // The configured source may be a remote host. Never let a fixture test reach
+  // a real machine or read a real account key.
   return { homeDir: home, configDir: join(home, ".config/zcode-tui"), fetchRemote: () => SSOT, ...extra };
 }
 
@@ -132,7 +133,7 @@ describe("auth sync", () => {
 
   test("syncAtStartup=false and a source without a key are both no-ops", () => {
     mkdirSync(join(home, ".config/zcode-tui"), { recursive: true });
-    writeFileSync(join(home, ".config/zcode-tui/config.json"), JSON.stringify({ auth: { source: "jojo", syncAtStartup: false } }));
+    writeFileSync(join(home, ".config/zcode-tui/config.json"), JSON.stringify({ auth: { source: "peer-host", syncAtStartup: false } }));
     expect(syncAuthAtStartup(deps())).toBeNull();
     delete process.env[AUTH_SOURCE_ENV];
     process.env[AUTH_SOURCE_ENV] = "peer-host";
@@ -141,12 +142,26 @@ describe("auth sync", () => {
   });
 
   test("env override wins over config file; config save/load round-trips", () => {
-    process.env[AUTH_SOURCE_ENV] = "dev";
-    expect(loadAuthConfig(home).source).toBe("dev");
+    process.env[AUTH_SOURCE_ENV] = "other-host";
+    expect(loadAuthConfig(home).source).toBe("other-host");
     delete process.env[AUTH_SOURCE_ENV];
-    saveAuthConfig({ source: "jojo", syncAtStartup: false }, home);
+    saveAuthConfig({ source: "peer-host", syncAtStartup: false }, home);
     expect(loadAuthConfig(home).syncAtStartup).toBe(false);
     expect(sourceIsLocal("local")).toBe(true);
+  });
+
+  test("no private default: an unset source is reported and nothing is fetched", () => {
+    delete process.env[AUTH_SOURCE_ENV];
+    expect(loadAuthConfig(home).source).toBe("");
+    const seen: string[] = [];
+    const orig = console.error;
+    console.error = (...a: unknown[]) => { seen.push(a.join(" ")); };
+    try {
+      expect(syncAuthAtStartup(deps({ fetchRemote: () => { throw new Error("must not fetch"); } }))).toBeNull();
+    } finally {
+      console.error = orig;
+    }
+    expect(seen).toContain(AUTH_SOURCE_UNSET_MESSAGE);
   });
 
   test("2.0.0 default: the legacy plane is OFF — no env, no sync, nothing touched", () => {

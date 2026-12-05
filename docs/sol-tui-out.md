@@ -92,11 +92,11 @@ Additional rules:
 
 “Never send something the resolver would reject” is an aspiration, not an implementable guarantee: auth and entitlements can change between checks. Validate locally, then handle authoritative runtime rejection without fallback.
 
-**Q4 — Suggested board post**
+**Q4 — Suggested status note**
 
 > **zcode-tui plans decision — sol consult, 2026-10-16:** First slice: grouped, searchable plan/model picker; preserve approved ZCode routes, show Starter’s measured not-entitled state, and show AutoClaw’s four catalog models read-only with separate-account/credits labels. ZCode entitlement cache must not imply AutoClaw entitlement. Provider registration and pi RPC alone do not supply AutoClaw auth. Next: bounded proof of a provider-header/refresh bridge before building a second backend. A supported external auth/desktop bridge may require upstream; technical impossibility without upstream is not established. Cross-backend selection initially opens a separate session; no silent billing fallback.
 
-This is proposed board text; I have not posted it.
+This is proposed note text.
 
 **Q5 — Three ordered slices**
 

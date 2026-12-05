@@ -1,6 +1,6 @@
-# Fresh measurements (2026-10-16, jojo, AutoClaw 2.0.3 AppImage runtime copy)
+# Fresh measurements (2026-10-16, the desktop host, AutoClaw 2.0.3 AppImage runtime copy)
 
-## M1 — AutoClaw automation system (answer to owner Q1)
+## M1 — AutoClaw automation system (answer to Q1)
 - The desktop bundles `zwork-agent` IN-PROCESS into main.cjs (1026 module refs,
   `packages/zwork-agent/src/...`). No out-of-process agent.
 - Scheduled automation kernel exists, ledger-backed (SQLite `scheduled_tasks_v38`,
@@ -21,7 +21,7 @@
 
 ## M2 — the bundled pi harness (AutoClaw's agent runtime)
 - `resources/app/node_modules/@earendil-works/pi-coding-agent` v0.83.0.
-- `dist/rpc-entry.js` = JSONL-over-stdio RPC. PROBED LIVE from jojo:
+- `dist/rpc-entry.js` = JSONL-over-stdio RPC. PROBED LIVE from the desktop host:
   - `new_session` → `{"type":"response","command":"new_session","success":true,...}`
   - `get_state` → full session state (model/thinkingLevel/sessionFile/sessionId...)
   - `get_available_models` → `{"models":[]}` (EMPTY — see M3)
@@ -36,7 +36,7 @@
   `APP_NAME = pkg.piConfig?.name || "pi"`; piConfig.name is UNSET in this build
   ⇒ env var is `PI_CODING_AGENT_DIR`, default dir `~/.pi/agent`.
 - Auth storage: `~/.pi/agent/auth.json` (FileAuthStorageBackend, lockfile, 0600),
-  plus `models-store.json`, `settings.json`, `sessions/`. Measured ON JOJO: both
+  plus `models-store.json`, `settings.json`, `sessions/`. Measured ON THE DESKTOP HOST: both
   auth.json and models-store.json are EMPTY `{}`.
 
 ## M3 — where AutoClaw's real auth lives (the asymmetry vs ZCode)
@@ -69,7 +69,7 @@
   (credit Low); all 1M context; provider zwork-managed; meter = AutoClaw credits.
 - These require the desktop's product-account auth. A standalone pi process
   CANNOT reach them without either (a) a desktop-exposed bridge, or (b)
-  credential extraction (⛔ owner-rejected).
+  credential extraction (⛔ rejected).
 
 ## M6 — what a standalone pi process COULD serve (honest inventory)
 - With `PI_CODING_AGENT_DIR=<dir>` pointed at a user-prepared pi config, the
@@ -79,6 +79,6 @@
   TUI-held secrets, no desktop credential extraction, no harness shipping
   (the runtime is loaded from the installed AutoClaw's node_modules, versioned
   with the app).
-- Caveat: ~/.pi/agent on jojo is currently EMPTY — nobody has ever configured
+- Caveat: ~/.pi/agent on the desktop host is currently EMPTY — nothing has ever been configured
   standalone pi auth here. The picker's AutoClaw group would honestly show
   "no providers configured in standalone pi" until the user does.

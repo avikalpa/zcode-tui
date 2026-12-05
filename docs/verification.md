@@ -31,7 +31,7 @@ Three more probes help when working on the protocol:
 
 ```sh
 bun run probe --method session/list --params '{}'   # one request, one response
-bun run probe:script -- --script probes/readonly.json  # a batch of requests from JSON
+bun run probe:script -- --script probes/readonly.json  # a batch of requests from JSON (edit the example workspace path and session id first)
 bun run probe:live                                   # create, subscribe and send, capturing the stream
 bun run src/tui/live-smoke.tsx                       # one headless OpenTUI frame as an acceptance check
 ```

@@ -1,17 +1,15 @@
 # SPEC: ZCode exclusive-feature carry-forward into zcode-tui
 
-Status: DRAFT v1 (2026-10-22) · Owner vision, captured verbatim-in-intent:
-"zcode-tui should create these [idle-time tasks] and show us the registered
-[state] like ZCode. This gives us the flexibility to access exclusive ZCode
-features outside ZCode on any ssh system using an installed and
-authenticated ZCode harness on a desktop machine (like jojo). This opens up
-flexibility for our ygg harness system, automation and dreaming
-scaffolding."
+Status: DRAFT v1 (2026-10-22) · Intent: zcode-tui creates idle-time tasks and
+shows their registered state like ZCode does. This gives access to exclusive
+ZCode features outside ZCode on any ssh system, using an installed and
+authenticated ZCode harness on a desktop machine (like a laptop), and opens up
+flexibility for automation and background-task scaffolding.
 
 ## 1. Vision
 
 ZCode desktop ships exclusive capabilities (Automations → Idle-time tasks,
-scheduled tasks, plugins, skills). The fleet's seats live on ssh hosts —
+scheduled tasks, plugins, skills). Agent sessions live on ssh hosts —
 they cannot click the desktop UI. zcode-tui already speaks the desktop's
 own app-server protocol with the desktop's own identity and stores; every
 ZCode feature that rides that protocol should therefore be reachable from
@@ -28,7 +26,7 @@ strings, then probing them against a servable app-server:
   found as dispatch-table keys (`automationCreate: "automation/create"`,
   …). Trigger/schedule vocabulary co-located (`trigger`, `schedule`,
   `triggerbindings`, `triggertemplates`).
-- MEASURED (2026-10-22, both hosts): dev's app-server AND jojo's
+- MEASURED (2026-10-22, both hosts): a headless host's app-server AND the desktop host's
   app-server (same packaged build as the desktop showing the panel, after
   fixing its provider-config servability) both answer `automation/list`
   with **Method not found** → the Automations panel is served by the
@@ -52,7 +50,7 @@ strings, then probing them against a servable app-server:
   desktop-main trace needed. `zcode-tui idle create` (0.7.2) drives it;
   execution still requires a polling runtime on the creating host, so
   create runs against the desktop host (queue route `zai-offpeak` rides
-  ssh dev→jojo).
+  ssh headless-host→desktop-host).
 
 ## 3. Observed first-party behavior to replicate (ZCode desktop, screenshot 2026-10-22)
 
@@ -62,13 +60,13 @@ strings, then probing them against a servable app-server:
   status (Succeeded / Failed), "Runs in: <task name>" continuation link.
 - Creation cooldown: "Free tier limit reached. You can create another
   task in 4 hr 38 min." — server-enforced; free tier ≈ spaced creation.
-- Idle tasks are assigned queue numbers (`#{Queue numbers}` per owner).
+- Idle tasks are assigned queue numbers (`#{Queue numbers}` per the spec).
 - Toggle: "Keep your computer awake while ZCode is running a chat."
 - Templates gallery: e.g. "Standup Git Summary", "CI Failures & Flaky
   Test Report" ("Soonest available").
-- Idle-plan model ids (owner): `zai-offpeak-idle-plan/{model}` — distinct
+- Idle-plan model ids (from the original spec): `zai-offpeak-idle-plan/{model}` — distinct
   from Coding Plan models; allocation is server-side black box; NOT
-  exposed via app-server `modelCatalog` on dev's build (measured:
+  exposed via app-server `modelCatalog` on a headless host's build (measured:
   only `zai/*` Coding Plan entries).
 
 ## 4. Carry-forward rules (the "no infringement, no damage" law)
@@ -90,8 +88,8 @@ strings, then probing them against a servable app-server:
    scaffolding, peak-window policy) can route around missing surfaces.
 5. **Fleet policy layers on top, never inside.** Consumption-window law
    (zai/autoclaw peak 11:30–15:30 IST), dream-class allocation, and
-   spend caps live in fleet tooling (zai_peak_window.py,
-   dream-classes.json), not in the client protocol layer.
+   spend caps live in external fleet tooling (a peak-window
+   script and a dream-class config), not in the client protocol layer.
 6. **First-party safety.** Nothing here may destabilize the desktop:
    no writes to stores the desktop owns (db.sqlite schema, credentials.enc),
    no concurrent-session abuse; respect server cooldowns and usage policy
@@ -115,7 +113,7 @@ strings, then probing them against a servable app-server:
   session with offPeakToolEnabled:true; cooldown-aware refusal surfaces
   verbatim with parsed wait). Scheduled/cron automations parity (the
   desktop-main `automation/create` channel) remains open — the
-  owner-UI-creation protocol trace is still the recovery path there.
+  desktop-UI-creation protocol trace is still the recovery path there.
 - **S3: dream scaffold integration.** The dream batch executor registers
   its 3 daily jobs (1 BIG + 2 MODERATE) as idle-time tasks via S2, and
   reconciles their Succeeded/Failed states into dream-log telemetry.
@@ -124,7 +122,7 @@ strings, then probing them against a servable app-server:
 ## 6. Open questions (blocking S2)
 
 - RESOLVED 2026-10-22: the channel is the desktop main process (measured
-  on jojo: app-server answers Method-not-found even with the desktop's
+  on the desktop host: app-server answers Method-not-found even with the desktop's
   own build and a servable spawn). Remaining: recover the main-process
   params schema via a desktop protocol trace while creating an idle-time
   task, or an upstream ask to expose automations in app-server mode.
@@ -137,30 +135,30 @@ strings, then probing them against a servable app-server:
   schedule) — recover from the desktop main bundle or a traced session.
 - Whether idle-task execution requires the desktop awake on the machine
   that owns the task (the "keep computer awake" toggle suggests yes) —
-  this decides which fleet host should own dream idle-tasks (dev/oc are
-  always-on; jojo sleeps).
+  this decides which fleet host should own dream idle-tasks (headless hosts are
+  always-on; the laptop sleeps).
 
-## 7. Replication map for Idle-time tasks (owner question 2026-10-22: "jojo + other hosts?")
+## 7. Replication map for Idle-time tasks (question 2026-10-22: which hosts can replicate it?)
 
 The automation splits into three tiers with different answers per host:
 
-| Tier | jojo (desktop host) | dev / oc (headless) |
+| Tier | desktop host | headless hosts |
 |---|---|---|
 | **Create** (register 3/day idle tasks) | Interim: HID drive of the ZCode window (works today). Proper: recover the desktop-main create channel via protocol trace. | NOT POSSIBLE — no desktop; task registration is desktop-main + server-account scoped. |
-| **Execute** (idle compute runs the task) | Native — ZCode desktop runs tasks when the machine is idle (this is Z.AI's design: the owner's idle local compute). | NOT POSSIBLE — the idle compute privilege is tied to the desktop identity/machine. |
-| **Consume results** | Native (same store). | FULLY POSSIBLE — task runs create sessions in the shared store; zcode-tui `session/resume`, sessions-index, and ygg-memory ingest all work. |
+| **Execute** (idle compute runs the task) | Native — ZCode desktop runs tasks when the machine is idle (this is Z.AI's design: the user's idle local compute). | NOT POSSIBLE — the idle compute privilege is tied to the desktop identity/machine. |
+| **Consume results** | Native (same store). | FULLY POSSIBLE — task runs create sessions in the shared store; zcode-tui `session/resume`, sessions-index, and memory ingest all work. |
 
-Bottom line: jojo replicates creation (interim HID, proper via trace); the
-other hosts consume results. No host other than the desktop owner-machine
+Bottom line: the desktop host replicates creation (interim HID, proper via trace); the
+other hosts consume results. No host other than the desktop machine
 can host execution — that is Z.AI's design, not a gap we can close.
-Fleet integration therefore = HID-created tasks on jojo + fleet-wide
+Fleet integration therefore = HID-created tasks on the desktop host + fleet-wide
 result consumption + the existing protocol-composable dream routes
 (zt-run/codex/opencode) everywhere else.
 
 ## 8. Session-store findings (2026-10-22 late)
 
 - Idle-task runs ARE app-server-addressable: the dream-campaign idle-task
-  sessions live in jojo's session store and `session/resume` works on them
+  sessions live in the desktop host's session store and `session/resume` works on them
   (with the standard server-ask handlers). Summary exposes `sessionKind`,
   `status`, `target`, `workspace`, `traceId` — sessionKind/target are the
   discriminating fields for listing idle-task sessions (next probe: print
@@ -172,10 +170,10 @@ result consumption + the existing protocol-composable dream routes
   (session list with full ids), `src/bin/session-model-probe.ts`
   (resume + field extractor — needs the onServerRequest handlers when
   copied). These are the microscope's eyes for the create-channel trace.
-- PERMISSION PROTOCOL (owner): the next idle-time task creation happens
-  only after the owner says go — and ideally DURING the armed
+- PERMISSION PROTOCOL: the next idle-time task creation happens
+  only after explicit go-ahead — and ideally DURING the armed
   desktop-channel trace, so the create-schema is recovered in the same
-  act (his 3/24h allowance is not spent on a bare repeat).
+  act (the 3/24h allowance is not spent on a bare repeat).
 
 ## 9. v4 gateway breakthrough + probe.ts restored (2026-10-22 late)
 
@@ -198,27 +196,27 @@ result consumption + the existing protocol-composable dream routes
 - The worker queue SHIPPED native: `zcode-tui queue enqueue|list|status|
   serve` (src/bin/queue.ts + src/queue/core.ts), state in
   ~/.local/state/zcode-tui/queue (SQLite WAL, crash-safe reclaim),
-  fault tolerance per the owner spec (attempt cap 3, "in X hr Y min"
+  fault tolerance per the spec (attempt cap 3, "in X hr Y min"
   refusal parsing → route+task park, 30/60/120s+jitter backoff, one
   in-flight per route, terminal never retried), routes
   zai-coding-plan (peak-gated) / zai-offpeak (ssh→desktop host) /
   opencode-free / codex / autoclaw (honestly unavailable).
-- Live-falsified: systemd serve on dev (user unit, linger); codex
+- Live-falsified: systemd serve on a headless host (user unit, linger); codex
   dispatch end-to-end (8KB protocol report); untimed "Free usage limit
   reached" parks the route 3h (measured: opencode free tier exhausted
-  account-wide on dev AND oc tonight); run.ts --model object-ref.
+  account-wide on two headless hosts tonight); run.ts --model object-ref.
 - Metrics: metrics.jsonl tick/dispatch events carry queue positions
   (drain series).
 - Remaining for the falsification chain: the off_peak_tasks row from a
   queue-dispatched idle create (in flight at writing), one idle-task
-  session completing end-to-end (owner's two live tasks running), and
+  session completing end-to-end (two live tasks running), and
   the 40/day pressure actuals (opencode parked → tonight's volume ran on
   codex; zai-offpeak gated by the 3/24h allowance).
 
-## 11. The 5-point sitting (owner 2026-10-23; shipped as 0.7.3, main 1cf62b3)
+## 11. The 5-point sitting (2026-10-23; shipped as 0.7.3, main 1cf62b3)
 
 1. **Directed idle dream**: idle create gained `--permission-mode` with
-   YOLO DEFAULT (owner law: idle dreamers always run full access). T-037
+   YOLO DEFAULT (rule: idle dreamers always run full access). T-037
    armed via the queue — the ticket service was still refusing at
    09:00 IST ("Cannot verify … try again later", zero pending tasks ⇒
    service-side); the queue parks 2h and creates autonomously on
@@ -229,7 +227,7 @@ result consumption + the existing protocol-composable dream routes
    BY DESIGN: the ZCode bundle carries zero AutoClaw provider vocabulary
    (plan enum = account:zai-{individual,team}-coding-plan / zai-start /
    bigmodel-*). AutoClaw dreamers stay on the AutoClaw harness
-   (governor/provisioner crons, 2/day per dream-classes.json).
+   (governor/provisioner crons, 2/day per a dream-class config).
 3. **`zcode-tui usage`**: plan entitlements (coding-plan-cache.json) +
    live usage/stats telemetry (tokens, cache-hit, per-day per-model) +
    idle-task index state + known cooldowns. Honest gap: the server
@@ -244,7 +242,7 @@ result consumption + the existing protocol-composable dream routes
    per-machine today. Full independence roadmap: zcode-tui implements
    the same claim loop + v4 conversation admission
    (v4/conversation/offPeakControl is routed on this build). Next
-   falsifier: dev-local canary create once the service recovers →
+   falsifier: headless-host-local canary create once the service recovers →
    observe whose index receives the row (device-scoped vs
    account-scoped).
 5. **`run.ts --resilient`**: 5 steers (vs 3) and transport-drop errors
@@ -252,7 +250,7 @@ result consumption + the existing protocol-composable dream routes
    explicitly steer-class — for planes that drop connections midway
    (AutoClaw-class). The queue's future autoclaw route will pass it.
 
-## 12. THE SEPARATION BOUNDARY — no logins, no app code (owner 2026-10-23, hard law)
+## 12. THE SEPARATION BOUNDARY — no logins, no app code (2026-10-23, hard law)
 
 zcode-tui is a PUBLIC GitHub repo and project. It ships **NO logins, NO
 ZCode code, and NO AutoClaw code** — no credentials, no app identity
@@ -283,7 +281,7 @@ How each plane complies:
 - **pi harness**: prefer the pi CLI inside the user's own AutoClaw install;
   absent that, `--vendor` performs an EXPLICIT user-invoked install of the
   public `@earendil-works/pi-coding-agent` npm package into the user's own
-  data dir, pinned to the version their own app ships (owner approved the
+  data dir, pinned to the version their own app ships (approved the
   public-package path 2026-10-23 — insights that simplify the pipeline are
   encouraged).
 - **Signing proxy**: zcode-tui hosts the local sign middleware (the same job

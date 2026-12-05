@@ -167,7 +167,7 @@ export function listLocalOffPeakTasks(): OffPeakTaskSummary[] {
  */
 export function fleetExecLockHeld(): boolean {
   const root = process.env.ZTQ_FLEET_LOCK_DIR
-    ?? join(homedir(), "data", "fleet-locks");
+    ?? join(homedir(), ".local", "state", "zcode-tui", "locks");
   try {
     return Date.now() - statSync(join(root, "ztq-idle-exec", "stamp.txt")).mtimeMs < 3 * 3600_000;
   } catch { return false; }
@@ -191,17 +191,17 @@ export async function registerOffPeakTask(input: {
   const now = Date.now();
   const db = openTasksIndex();
   try {
-    // fleet hosts run different desktop vintages: dev's 3.11 tasks-index
+    // hosts run different desktop vintages: a 3.11 tasks-index
     // lacks several newer columns (model_selection, project_id, …; measured
     // 2026-10-25) — insert only the columns the local table actually has so
     // the direct registration is version-independent
     let cols = new Set(
       (db.query(`PRAGMA table_info(off_peak_tasks)`).all() as Array<{ name: string }>).map((c) => c.name),
     );
-    // Desktop-less hosts (oc measured 2026-10-26): no index file ever existed,
+    // Desktop-less hosts (measured 2026-10-26): no index file ever existed,
     // bun:sqlite materializes an EMPTY database, PRAGMA returns no columns and
     // the filtered insert degrades to `INSERT INTO off_peak_tasks () VALUES ()`
-    // — the literal "near ')': syntax error" that blocked oc all night. When
+    // — the literal "near ')': syntax error" that blocked such a host all night. When
     // the table is absent, create it with the desktop's own schema (verbatim
     // from a live 3.16 index) so this host is self-sufficient.
     if (cols.size === 0) {
@@ -269,7 +269,7 @@ export async function registerOffPeakTask(input: {
       // schedulable=0 — the desktop claim loop only takes rows matching
       // `schedulable = 1 AND claim_running = 0` (mined from out/scheduler/
       // index.js 2026-10-26) and it dispatches rows it did not create to a
-      // phantom "Succeeded" with no session (jojo idle-final, owner-confirmed
+      // phantom "Succeeded" with no session (idle-final, confirmed
       // 2026-10-26). OUR idle serve/exec is the executor; the local claim
       // below marks the row in-flight the same way the desktop does.
       schedulable: 0,
@@ -389,7 +389,7 @@ export async function handleOffPeakAsk(method: string, params: Record<string, un
 // Execution: poll local tickets, admit through the off-peak anthropic
 // gateway (x-off-peak-ticket-id), settle. This is zcode-tui's equivalent of
 // the desktop main's claim loop + dispatchOffPeakRun — idle tasks run on
-// THIS host with no desktop (owner goal 2026-10-23).
+// THIS host with no desktop (goal 2026-10-23).
 // ---------------------------------------------------------------------------
 
 export interface LocalTicketRow { offPeakTaskId: string; serverTicketId: string; title: string; prompt: string; status: string; model: string; workspacePath: string; attemptCount: number; nextPollAfter: number | null }
@@ -647,7 +647,7 @@ export function setLocalTaskState(offPeakTaskId: string, status: string, patch: 
  * out/scheduler/index.js 2026-10-26: one atomic UPDATE setting
  * claim_running=1; the server has no claim endpoint — a ticket left without
  * a messages call expires server-side as failed/unclaimed, which is what
- * killed dev's granted night ticket). 0 changes = another executor owns the
+ * killed a granted night ticket). 0 changes = another executor owns the
  * row or it went terminal. Very old index vintages may lack the columns;
  * a probe failure proceeds unclaimed rather than wedging the runner.
  */

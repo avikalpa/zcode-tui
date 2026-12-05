@@ -176,7 +176,7 @@ function mdStyleFor(theme: ThemeName, themeMode: ThemeMode): SyntaxStyle {
   return style;
 }
 
-// ⛔ MODEL ALLOWLIST (owner ruling 2026-09-08): exactly these two on the zai
+// ⛔ MODEL ALLOWLIST (ruling 2026-09-08): exactly these two on the zai
 // provider. The runtime catalog must never re-introduce the paid login models.
 // The wire ids intentionally preserve the desktop's canonical capitalization.
 const ALLOWED_MODELS = [
@@ -755,7 +755,7 @@ export const MessageView = memo(function MessageView({
 // opencode v2 submit semantics (component/prompt/index.tsx: isCommand is an
 // EXACT registered-command-name match; there is no refusal path — unknown
 // "/xyz" and pasted paths deliver as normal messages). Supersedes the
-// 0.5-era unknown-command refusal (owner: "just copy opencode", 2026-09-17).
+// 0.5-era unknown-command refusal (requirement: match opencode, 2026-09-17).
 export function submitRoute(content: string): "command" | "message" {
   return content.startsWith("/") && parseSlashCommand(content) !== null ? "command" : "message";
 }
@@ -1866,8 +1866,8 @@ export function App({
       setStatus(`open failed: ${e instanceof Error ? e.message : e}`);
     } finally {
       // The composer is ALWAYS live once the session view settles — this is
-      // the bug the owner hit 2026-09-16 ("cannot even type in a zcodetui
-      // session after opening it"): the old code left typing=false forever.
+      // the bug hit 2026-09-16 (typing was impossible in a session
+      // right after opening it): the old code left typing=false forever.
       setTyping(true);
     }
   };
@@ -2160,7 +2160,7 @@ export function App({
   // Interrupt the running turn (opencode session_interrupt: escape). An
   // interrupt is a FULL stop: a pending permission ask is denied, queued
   // prompts are dropped — the pump would otherwise start a fresh turn the
-  // moment running drops (the owner's "kept on working despite interrupt",
+  // moment running drops (the reported "kept on working despite interrupt",
   // 2026-09-17). The draft is untouched — only the turn stops.
   const stopTurn = async () => {
     const id = activeIdRef.current;
@@ -2850,7 +2850,7 @@ export function App({
         if (key.name === "escape") {
           // Esc on the permission card means INTERRUPT: deny this tool AND
           // stop the turn (a bare deny lets the model keep working — the
-          // owner's "kept on working despite permission popup", 2026-09-17).
+          // reported "kept on working despite permission popup", 2026-09-17).
           // [n] stays the model-continues deny.
           void stopTurn();
           return;

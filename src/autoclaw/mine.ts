@@ -1,6 +1,6 @@
 // Runtime mining of the user's own AutoClaw installation.
 //
-// SEPARATION BOUNDARY (owner 2026-10-23): this file ships a PROCEDURE, not
+// SEPARATION BOUNDARY (2026-10-23): this file ships a PROCEDURE, not
 // data. Every constant it produces is read out of the AutoClaw app the user
 // installed and authenticated on their own machine (bundle text, userData
 // files, their keyring) and written to the user's autoclaw-plan.json. Nothing

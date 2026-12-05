@@ -1,30 +1,29 @@
 # CAMPAIGN — zcode-tui × AutoClaw integration (consolidated campaign memory)
 
-**Last consolidation:** 2026-10-16 (autoclaw harness seat, jojo). **Board thread:**
-`infra/meta` ACK-2dbf0f9e92, correction ACK-3b80ad9263. **Consults:**
-`docs/consults/2026-10-16-autoclaw-model-switcher-sol.md` (round 1, sol HIGH),
-`docs/consults/2026-10-16-autoclaw-integration-round2-sol.md` (round 2, sol HIGH),
-`docs/evidence/2026-10-16-autoclaw-integration-measurements.md` (M1–M6, raw).
+**Last consolidation:** 2026-10-16. **Consults:**
+`docs/consults/2026-10-16-autoclaw-model-switcher-sol.md` (round 1),
+`docs/consults/2026-10-16-autoclaw-integration-round2-sol.md` (round 2),
+`docs/evidence/2026-10-16-autoclaw-integration-measurements.md` (M1-M6, raw).
 
-A later agent picking this campaign up should read THIS file first, then the
+A later contributor picking this work up should read THIS file first, then the
 consults/evidence. Do not re-derive the measurements; they are staged.
 
 ---
 
-## 1. Campaign goal (owner, verbatim intent)
+## 1. Goal
 
 `/models` in zcode-tui offers **ZCode Coding Plan, ZCode Starter Plan, AutoClaw** —
 with AutoClaw rows genuinely usable. zcode-tui "takes the harness with auth" from the
 proprietary desktop programs and uses them as surfaces; it never becomes an auth
 authority and never ships the harness.
 
-## 2. Owner rulings (chronological — later wins)
+## 2. Decisions (chronological — later wins)
 
-| Round | Ruling | Effect |
+| Round | Decision | Effect |
 |---|---|---|
 | R1 (2026-10-16 am) | Ship the grouped plans picker | Slice 1 DONE: 4fc6a18 — ZCode Coding Plan switchable, Starter honest not-entitled, AutoClaw 4 models READ-ONLY with disabled gate |
 | R2 (2026-10-16 pm) | NO auth bridging (credentials.enc stays desktop-in-process); NO harness shipping; mirror the zcode pattern | Struck route A (provider registration) permanently; struck credential extraction permanently |
-| **R3 (2026-10-16 evening)** | **The standalone pi track is a MISTAKE — struck.** zcode-tui takes the harness WITH AUTH from the proprietary program (ZCode desktop → zcode.cjs app-server). A separate pi login/profile would be a third auth to maintain — exactly the kind of dial the campaign exists to remove. **Also: the auth-sync config dial (`auth.source`) is dropped as a dial — derive dynamically from the yggterm connected fleet; the config file remains for manual override (user/agent-edited).** | Sol round-2 slices 2–3 (standalone probe, pi backend adapter) are DEAD — do not resurrect. The AutoClaw backend is ONE track: upstream-gated (W1). Auth-source discovery becomes W2 (buildable now). |
+| **R3 (2026-10-16 evening)** | **The standalone pi track is a MISTAKE — struck.** zcode-tui takes the harness WITH AUTH from the proprietary program (ZCode desktop → zcode.cjs app-server). A separate pi login/profile would be a third auth to maintain — exactly the kind of dial the campaign exists to remove. **Also: the auth-sync config dial (`auth.source`) is dropped as a dial — derive it dynamically from the set of connected hosts; the config file remains for manual override.** | Sol round-2 slices 2–3 (standalone probe, pi backend adapter) are DEAD — do not resurrect. The AutoClaw backend is ONE track: upstream-gated (W1). Auth-source discovery becomes W2 (buildable now). |
 
 ## 3. State of the world (measured — trust these, then re-verify cheaply)
 
@@ -40,21 +39,20 @@ authority and never ships the harness.
   live. Its standalone auth store is EMPTY and is NOT the desktop's plan auth.
 - Standalone pi 1.3.0 (ynpm) RPC surface is a strict superset (adds `clear_queue`);
   honors `PI_CODING_AGENT_DIR`; `~/.pi/agent/models.json` providers work with
-  `$ENV`/`!cmd` key indirection (fleet skill §Pi) — IRRELEVANT to this campaign now
+  `$ENV`/`!cmd` key indirection (pi docs) — IRRELEVANT to this campaign now
   (R3), but documented for the upstream ask: an AutoClaw external host could expose
   this same protocol shape with desktop auth in-process.
 - AutoClaw DOES have a real automation system (scheduled-automation kernel:
   `scheduled_task.create/replace/delete/set_enabled`, `agent_prompt` ≤32k with
   watchdog, `registered_program`, occurrence history, misfire/overlap/retry policies)
   — in-process only, no external transport.
-- Fleet auth scaffolding (zcode side, existing and working):
+- Auth scaffolding (zcode side, existing and working):
   `src/auth/sync.ts` — config file `~/.config/zcode-tui/config.json`
-  (`auth.source`, default jojo per fleet law 2026-09-17) → ssh-fetch SSOT
+  (`auth.source`; since superseded: there is no built-in default source, see `docs/installing.md`) → ssh-fetch SSOT
   `~/.zcode/v2/provider_config.json` → store (0600) + sha256 fingerprint → surgical
   heal of local settings with dated backups → hand to backend via
-  `ZCODE_PERSONAL_PROVIDER_CONFIG_FILE`. Hub-and-spoke `ygg-zcode-sync` rsyncs the
-  `.zcode` config plane (md5-verified). `ygg-auth.py` HARNESSES registry = codex,
-  claude (no pi — and none needed under R3).
+  `ZCODE_PERSONAL_PROVIDER_CONFIG_FILE`. An external replication tool can also copy the
+  `.zcode` config plane between machines. Its harness registry has no pi entry — and none is needed under R3.
 
 ## 4. Pending work (for the next agent)
 
@@ -70,22 +68,21 @@ catalog/state query succeeds; one inference attributed to AutoClaw credits; refr
 reauth; restart/resume; backend+meter identity visible in the footer.
 **Falsifier:** no such endpoint answers → stop; do not build a TUI adapter against
 guessed protocols; do NOT extract credentials as a workaround (R2).
-**Where to file:** upstream Zhipu AutoClaw channel + `infra/meta` pointer.
+**Where to file:** the upstream AutoClaw vendor channel.
 
 ### W2 — dynamic auth source for the zcode sync (BUILDABLE NOW, no blockers)
 Drop `auth.source` as an operating dial. New resolution order in `loadAuthConfig()`:
 1. `ZCODE_TUI_AUTH_SOURCE` env (explicit escape hatch — kept);
 2. config file `auth.source` (manual override; users/agents may still edit — the file
    STAYS, it just stops being a required dial);
-3. **NEW default: derive from yggterm connected fleet** — read
-   `~/.yggterm/auth/.fleet-hosts` (comma-separated, hub-first; measured
-   `jojo,dev,oc,practice`); hub = first host; probe reachability once
-   (`ssh -o BatchMode=yes -o ConnectTimeout=3 <hub> true`); absent/unreachable →
-   previous behavior (default "jojo", then fail-soft boot).
-Re-derived EVERY startup → yggterm fleet updates propagate automatically ("one less
-dial"). Zero behavior change on hosts without yggterm.
-**Acceptance:** delete the config file on a yggterm host → source = fleet hub; flip
-roster order in a sandbox → next start follows; no yggterm → unchanged fail-soft boot.
+3. **NEW default: derive from the connected-host roster** — read a comma-separated,
+   hub-first roster file maintained by the host-management tool; hub = first host;
+   probe reachability once (`ssh -o BatchMode=yes -o ConnectTimeout=3 <hub> true`);
+   absent/unreachable -> fail-soft boot with no source.
+Re-derived EVERY startup → roster updates propagate automatically ("one less
+dial"). Zero behavior change on hosts without a roster.
+**Acceptance:** delete the config file on a host with a roster → source = hub; flip
+roster order in a sandbox → next start follows; no roster → unchanged fail-soft boot.
 **Falsifier:** a sandbox roster with a different first host must be followed (proves
 dynamic), and a missing roster must NOT break boot (proves fail-soft).
 **Note:** keep the existing ssh-fetch/store/heal/fingerprint machinery untouched —
@@ -107,5 +104,3 @@ gate machinery for any still-unavailable state. Standalone-pi rows: NONE (R3).
 ## 5. Pointers
 - Prep doc (external, AutoClaw workspace):
   `autoclaw-zcode-tui-integration-prep.md` (v3 carries R3 banner; technical detail).
-- Fleet context: `~/gh/yggterm/.agents/skills/yggterm-agent-fleet/SKILL.md`
-  (ygg-auth §3f, ygg-zcode-sync, fleet roster), `~/data/msggraph/README.md`.

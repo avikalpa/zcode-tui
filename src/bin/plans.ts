@@ -1,7 +1,7 @@
 // zt-plans — monitor every ZAI plan the orchestrator routes against
-// (owner directive 2026-10-24: "monitoring of all sorts of zai plans should
-// be possible for zcode-tui cli verb so that orchestrator agents can take
-// an intelligent decision on it").
+// (requirement 2026-10-24: monitoring of all sorts of zai plans should be
+// possible through a zcode-tui cli verb so that orchestrator agents can take
+// an intelligent decision on it).
 //
 // Endpoints (mined from the desktop bundle, measured live 2026-10-24):
 //   GET https://zcode.z.ai/api/v1/zcode-plan/billing/current
@@ -14,7 +14,7 @@
 //   GET https://zcode.z.ai/api/v1/off-peak/ticket/availability
 //     -> idle-task take window (can_take_number / next_take_at)
 //
-// Model routing law this feeds (owner 2026-10-24): GLM-5.3 FULL runs ONLY
+// Model routing law this feeds (2026-10-24): GLM-5.3 FULL runs ONLY
 // while a start-plan entitlement for model:glm-5.3 is active; when absent or
 // exhausted, full-model dreams route as GLM-5.3-Flash max. `--json` carries
 // the same verdict in machine form: glm53_full_allowed.
@@ -66,7 +66,7 @@ export interface PlansReport {
 /** Can the runtime actually ROUTE GLM-5.3 full to a start-plan provider?
  *  The desktop's account provider (account:zai-start-plan) is not in the
  *  headless registry until the desktop syncs/refreshes it — until then any
- *  GLM-5.3 session from the CLI would draw the CODING plan (owner law:
+ *  GLM-5.3 session from the CLI would draw the CODING plan (rule:
  *  forbidden). Gate = enabled start-plan provider entry listing GLM-5.3. */
 export function glm53FullRouteReady(cfgPath: string): boolean {
   try {
@@ -92,7 +92,7 @@ async function get(path: string, authHeaders: Record<string, string>): Promise<{
 
 /** The orchestrator's gate: is GLM-5.3 FULL usable right now? True only when
  *  a START-plan entitlement carrying capability model:glm-5.3 is active
- *  (effective, unexpired). Coding-plan grants never satisfy this — owner law:
+ *  (effective, unexpired). Coding-plan grants never satisfy this — rule:
  *  full never rides the regular coding plan. */
 export function glm53FullVerdict(plans: PlanRow[], nowSec: number): { allowed: boolean; units?: number; endsAt?: number } {
   let best: { units: number; endsAt: number } | null = null;
@@ -159,7 +159,7 @@ export async function main() {
     report.glm53_full_route_ready = glm53FullRouteReady(join(process.env.HOME ?? "", ".zcode", "v2", "config.json"));
     // The full model is usable only when BOTH hold: an active start-plan
     // grant AND a routable start-plan provider (else the CLI session would
-    // silently draw the coding plan — owner law forbids that).
+    // silently draw the coding plan — rule forbids that).
     report.glm53_full_allowed = verdict.allowed && report.glm53_full_route_ready;
   } else {
     report.note = `billing/current failed: HTTP ${cur.status} ${JSON.stringify(cur.body).slice(0, 160)}`;
@@ -195,7 +195,7 @@ export async function main() {
       console.log(`    - ${e.show_name}: grant=${(e.grant_units / 1e6).toFixed(0)}M tokens (${e.period}) from ${new Date(e.effective_at * 1000).toISOString().slice(0, 16)}`);
     }
   }
-  console.log(`  GLM-5.3 FULL ${report.glm53_full_allowed ? "ALLOWED (start-plan grant active)" : "BLOCKED — route as GLM-5.3-Flash max (owner law)"}`);
+  console.log(`  GLM-5.3 FULL ${report.glm53_full_allowed ? "ALLOWED (start-plan grant active)" : "BLOCKED — route as GLM-5.3-Flash max (rule)"}`);
   if (report.offpeak) console.log(`  off-peak idle task: ${report.offpeak.can_take ? "available now" : `not available (next ${report.offpeak.next_take_at ? new Date(report.offpeak.next_take_at).toISOString().slice(0, 16) : "?"})`}`);
   console.log(`  balance/remaining: ${report.balance}`);
 }

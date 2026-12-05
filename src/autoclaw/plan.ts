@@ -1,6 +1,6 @@
 // The user-owned AutoClaw plan record.
 //
-// SEPARATION BOUNDARY (owner, 2026-10-23 — docs/spec-zcode-feature-carryforward.md §12):
+// SEPARATION BOUNDARY (2026-10-23 — docs/spec-zcode-feature-carryforward.md §12):
 // zcode-tui ships NO logins, NO AutoClaw/ZCode code, NO identity constants.
 // Everything AutoClaw-specific (app identity, endpoints, credentials) is MINED
 // at runtime from the user's own installed AutoClaw app (`zcode-tui autoclaw

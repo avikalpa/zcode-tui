@@ -1,5 +1,5 @@
 // Queue core — pure policy + state logic for the zcode-tui worker queue.
-// Fleet law (owner 2026-10-22): Z.AI first-party subscription routes
+// Fleet law (2026-10-22): Z.AI first-party subscription routes
 // (zai-coding-plan, autoclaw) are NOT consumed Mon-Fri 11:30-15:30 IST
 // (docs.z.ai devpack/overview: peak 1x vs off-peak 0.5x). opencode free
 // tiers and codex are different funding routes and stay peak-exempt.
@@ -114,7 +114,7 @@ export function rmTask(db: Database, id: string, now = Date.now(), note = "cance
   return { ok: true, id, status: "cancelled" };
 }
 
-/** Orchestrator supervision verbs (owner 2026-10-24: dreams that die at API
+/** Orchestrator supervision verbs (2026-10-24: dreams that die at API
  *  drops / quota walls get fleet-level care, not silent failure).
  *
  *  reroute — move a non-running task to another plane with quota (the
@@ -134,7 +134,7 @@ export function rerouteTask(db: Database, id: string, toRoute: string, now = Dat
   // A model ref is plane-specific (autoclaw's zaicoding_glm-5.3 is invalid on
   // zai and vice versa) — a reroute falls back to the TARGET route's default
   // model law instead of carrying the source plane's ref (measured 2026-10-24:
-  // the llmproxy-hygiene reroute would have failed on an unsupported model).
+  // a hygiene reroute would have failed on an unsupported model).
   db.query("UPDATE tasks SET route=?, model='', status='queued', next_eligible_at=?, updated_at=?, started_at=NULL, finished_at=NULL, attempts=0 WHERE id=?")
     .run(toRoute, now, now, id);
   return { ok: true, id, status: "queued" };
@@ -168,7 +168,7 @@ export function minutesToPeakEnd(now: Date = new Date()): number {
 
 /**
  * Wall-clock minutes a peak-gated run may still consume (mirrors
- * tools/zai_peak_window.py max_run_minutes): 0 = do not start now.
+ * the fleet peak-window tool max_run_minutes): 0 = do not start now.
  */
 export function maxRunMinutes(route: RouteName, now: Date = new Date()): number {
   if (isPeak(route, now)) return 0;
@@ -283,6 +283,23 @@ export function sha256(s: string): string {
 // Route definitions (executors live in the serve command; this is policy)
 // ---------------------------------------------------------------------------
 
+/** Env var naming the ssh host whose desktop runtime executes idle tickets
+ * (and runs the legacy autoclaw route). No default: the host is configuration,
+ * never baked into the source. */
+export const REMOTE_HOST_ENV = "ZCODE_TUI_REMOTE_HOST";
+
+/** The configured remote ssh host; throws a clear message when unset. */
+export function resolveRemoteHost(env: Record<string, string | undefined> = process.env): string {
+  const host = env[REMOTE_HOST_ENV]?.trim();
+  if (!host) {
+    throw new Error(
+      `${REMOTE_HOST_ENV} is not set — this route runs over ssh on the host whose ZCode desktop ` +
+      `runtime executes queued tickets; export ${REMOTE_HOST_ENV}=<ssh host name> and retry`,
+    );
+  }
+  return host;
+}
+
 export interface RouteDef {
   name: RouteName;
   desc: string;
@@ -290,8 +307,9 @@ export interface RouteDef {
   available: boolean;
   unavailableReason?: string;
   defaultModel?: string;
-  /** Idle-ticket creation must land where a polling runtime executes them. */
-  remoteHost?: "jojo";
+  /** Idle-ticket creation must land where a polling runtime executes them: the
+   * ssh host named by `ZCODE_TUI_REMOTE_HOST` (see `resolveRemoteHost`). */
+  remote?: boolean;
   /** Hard dispatch timeout, minutes (route default; serve may override). */
   taskTimeoutMin: number;
   /** run.ts budget-stop exit (4) semantics apply. */
@@ -312,7 +330,7 @@ export const ROUTES: Record<RouteName, RouteDef> = {
     desc: "ZCode idle-time tasks via the OffPeakCreate tool (free off-peak privilege; server-scheduled)",
     peakGated: false, // zero plan-quota cost; the server owns the schedule
     available: true,
-    remoteHost: "jojo", // jojo's task index + desktop execute queued tickets
+    remote: true, // the remote host's task index + desktop execute queued tickets
     // Measured fault (audit ztq-a1c071d4): a task dispatched with model=""
     // (e.g. after rerouteTask cleared it) made the child session fall back to
     // its own config default — silently breaking the route model law. The

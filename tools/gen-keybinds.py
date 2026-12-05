@@ -8,7 +8,7 @@ prefix wins. They are an AUDIT, not wiring — nothing in the app reads them;
 the value is that every upstream sync refreshes a measurable gap list, so
 the next wave picks its target from data.
 
-`lint` (dream ACK-08559cd60e, shipped 0.6.37): every row classified covered
+`lint` (shipped 0.6.37): every row classified covered
 must show wiring evidence, and batch notes must name their member ids
 explicitly so a future upstream id defaults to uncovered until claimed.
 The four covered-lies this campaign retired by hand (copy/copy.id 0.6.33;
@@ -155,7 +155,7 @@ def lint(prefixes, default, binds):
             continue
         members = info.get("members")
         if len(matched) > 1 and members is None:
-            flags.append(("lie", f'{name}: batch note covers {len(matched)} ids with NO explicit members — silent-cover birth mechanism (dream ACK-08559cd60e)'))
+            flags.append(("lie", f'{name}: batch note covers {len(matched)} ids with NO explicit members — silent-cover birth mechanism'))
         if members is not None:
             names = list(members.keys()) if isinstance(members, dict) else list(members)
             for m_name in names:

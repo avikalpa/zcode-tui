@@ -1,5 +1,5 @@
-// cat-dump — one-shot model-catalog dump for a workspace (dev sitting
-// 2026-10-22, landed for 0.7.2): prints workspace/readState's
+// cat-dump — one-shot model-catalog dump for a workspace (landed for 0.7.2,
+// 2026-10-22): prints workspace/readState's
 // modelCatalog.available entries (reasoning block elided) + top-level keys.
 import { parseArgs } from "node:util";
 import { AppServer } from "../protocol/client";

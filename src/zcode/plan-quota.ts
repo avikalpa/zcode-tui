@@ -9,7 +9,7 @@
 //     number, usage, currentValue, remaining, percentage (used%),
 //     nextResetTime (epoch ms)}], level:"pro"|...}}
 //
-// - Reset tokens ("erratic custom gifts from z.ai", owner words):
+// - Reset tokens (erratic custom gifts from z.ai):
 //   base https://zcode.z.ai, paths /api/v1/coding-plan/reset/{status,use,
 //   opportunity,history/read}. Headers: Authorization Bearer <zcodejwttoken>,
 //   X-Bigmodel-Authorization <oauth:zai:access_token>, Bigmodel-Target-Type
@@ -73,8 +73,8 @@ export async function codingPlanQuota(fetchImpl: typeof fetch = fetch): Promise<
   const windows: QuotaWindow[] = (doc.data.limits as Array<Record<string, unknown>>).map((l) => {
     const unit = Number(l.unit);
     return {
-      // z.ai grants windows erratically (owner 2026-10-26: start-plan gifts
-      // land "on any model quota as they wish") — never DROP an unknown unit
+      // z.ai grants windows erratically (2026-10-26: start-plan gifts
+      // land on any model quota) — never DROP an unknown unit
       // type; label it so the view stays honest.
       window: unit === 3 ? "5h" : unit === 6 ? "week" : `unit-${unit}`,
       number: Number(l.number ?? 0),

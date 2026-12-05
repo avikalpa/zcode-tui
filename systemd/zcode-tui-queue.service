@@ -1,9 +1,9 @@
-# zcode-tui worker queue — the fleet dream dispatcher (owner directive
-# 2026-10-22). Run as a USER unit on an always-on host (dev):
+# zcode-tui worker queue — a background task dispatcher (2026-10-22).
+# Run as a USER unit on an always-on host:
 #   mkdir -p ~/.config/systemd/user
 #   cp systemd/zcode-tui-queue.service ~/.config/systemd/user/
 #   systemctl --user daemon-reload && systemctl --user enable --now zcode-tui-queue
-#   loginctl enable-linger $USER   # survive logout (already on dev)
+#   loginctl enable-linger $USER   # survive logout (once per host)
 # State: ~/.local/state/zcode-tui/queue (SQLite WAL + run logs + metrics).
 [Unit]
 Description=zcode-tui worker queue (dream dispatcher, unofficial client)
@@ -19,6 +19,9 @@ Restart=always
 RestartSec=10
 Environment=PATH=%h/.bun/bin:%h/.yggterm/ynpm/bin:/usr/local/bin:/usr/bin:/bin
 Environment=BUN_INSTALL=%h/.bun
+# Routes that run over ssh (zai-offpeak, legacy autoclaw) need the host whose
+# desktop runtime executes queued tickets; there is no built-in default:
+# Environment=ZCODE_TUI_REMOTE_HOST=<ssh host name>
 # Journald keeps dispatch lines; full transcripts/metrics live in the state dir.
 StandardOutput=journal
 StandardError=journal

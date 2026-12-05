@@ -2,7 +2,7 @@
 // runtime, send ONE brief, auto-allow its own workspace tools, collect until
 // the turn settles (quiet window) or the cap, dump the event transcript.
 //
-// 0.7.1 (owner directive + sol consult 2026-10-22): classified
+// 0.7.1 (directive + sol consult 2026-10-22): classified
 // continue-steer under provider server pressure — model/transport errors
 // and error-tailed silence get up to --continues "Continue" steers on the
 // SAME session (30/60/120s+jitter backoff); auth/quota/permission/cancel
@@ -20,7 +20,7 @@ export const DEFAULT_PROVIDER = "zai-api"; // measured alias: older runtimes use
 
 export interface ModelRef { modelId: string; providerId: string; options?: { reasoningLevel?: string } }
 
-/** Build the session/create model ref. Owner law (2026-10-24): MAX thinking
+/** Build the session/create model ref. rule (2026-10-24): MAX thinking
  *  on capable models — options.reasoningLevel is required on some runtimes
  *  ("Reasoning level is required for zai-api/GLM-5.3-Flash", measured). */
 export function buildModelRef(model: string, provider: string): ModelRef {
@@ -54,8 +54,8 @@ export function sameProvider(a: string, b: string): boolean {
 }
 
 /** The reasoning level rides DIFFERENT keys per runtime version (measured
- *  2026-10-24): jojo 3.16.x takes model.options.reasoningLevel, dev's older
- *  runtime takes model.variant — both reject the other shape with a strict
+ *  2026-10-24): 3.16.x runtimes take model.options.reasoningLevel, older
+ *  runtimes take model.variant — both reject the other shape with a strict
  *  "Unrecognized key". Try each shape; every failure here is pre-turn and
  *  free. Bare (no level) is the last resort, then session/setThoughtLevel
  *  fixes the effort post-create. */
@@ -71,8 +71,8 @@ export function modelRefShapes(ref: ModelRef): Record<string, unknown>[] {
 
 /** Parse the runtime's own "Unsupported model: X. Available models: a, b, c"
  *  listing and resolve the wanted modelId (case-insensitive, exact case
- *  preferred) to a concrete {providerId, modelId}. The fleet's runtimes
- *  disagree on provider ids too (jojo: zai-api, dev: zai — measured), so the
+ *  preferred) to a concrete {providerId, modelId}. Different runtime
+ *  versions disagree on provider ids too (newer: zai-api, older: zai — measured), so the
  *  error text only authorizes exact-provider matching or the measured alias. */
 export function matchAvailableModel(errText: string, modelId: string, providerId: string = DEFAULT_PROVIDER): ModelRef | null {
   const m = errText.match(/Available models:\s*([^\n]+)/);
@@ -260,7 +260,7 @@ const { values } = parseArgs({
     "max-run-min": { type: "string", default: "0" },
     continues: { type: "string", default: "3" },
     // --resilient: for planes that drop connections midway (AutoClaw-class,
-    // owner 2026-10-23): 5 steers instead of 3 and transport-drop errors are
+    // 2026-10-23): 5 steers instead of 3 and transport-drop errors are
     // explicitly steer-class (they already avoid the STOP list).
     resilient: { type: "boolean", default: false },
     // --unattended: prepend the fleet unattended preamble (no questions, no
@@ -400,7 +400,7 @@ function writeTranscript(outcome: RunOutcome) {
 
 async function main() {
   syncAuthHeadless();
-  // Owner law: MAX thinking on every zcode-tui session. The model ref is
+  // rule: MAX thinking on every zcode-tui session. The model ref is
   // {providerId, modelId, options:{reasoningLevel}} — reasoningLevel is
   // REQUIRED by the registry for zai-api models. NOTE: no top-level
   // `options` key on session/create — the schema is strict and rejects it

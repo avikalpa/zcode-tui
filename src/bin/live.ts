@@ -13,8 +13,8 @@ const { values } = parseArgs({
 });
 
 const WORKSPACE = {
-  workspacePath: "/home/pi/.zcode/workspace/default",
-  workspaceKey: "/home/pi/.zcode/workspace/default",
+  workspacePath: `${process.env.HOME ?? ""}/.zcode/workspace/default`,
+  workspaceKey: `${process.env.HOME ?? ""}/.zcode/workspace/default`,
 };
 
 const events: { method: string; kind?: string; ms: number; summary: string }[] = [];

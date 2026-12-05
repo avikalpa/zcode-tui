@@ -5,7 +5,7 @@ import { encryptCredential, decryptCredential, defaultCredentialSecret, deriveKe
 
 describe("zcode credential codec (enc:v1 aes-256-gcm)", () => {
   test("round-trips and matches the mined envelope layout", () => {
-    const secret = defaultCredentialSecret("linux", "/home/tester", "tester");
+    const secret = defaultCredentialSecret("linux", "/home/example", "example");
     const key = deriveKey(secret);
     const enc = encryptCredential("hello-jwt", key);
     expect(enc.startsWith("enc:v1:")).toBe(true);
@@ -16,7 +16,7 @@ describe("zcode credential codec (enc:v1 aes-256-gcm)", () => {
   });
 
   test("cross-checks against an independent GCM encryption of the same layout", () => {
-    const key = deriveKey("zcode-credential-fallback:linux:/home/pi:pi");
+    const key = deriveKey("zcode-credential-fallback:linux:/home/example:example");
     const iv = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key, iv);
     const ct = Buffer.concat([cipher.update("payload-x", "utf8"), cipher.final()]);

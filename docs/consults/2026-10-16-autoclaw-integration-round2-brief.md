@@ -1,9 +1,9 @@
 # Consult brief — sol HIGH — zcode-tui × AutoClaw integration (round 2)
 
 DECISION SOUGHT: architecture verdict + slice plan for integrating AutoClaw as a
-USABLE backend in zcode-tui's /models, under the owner's NEW constraints.
+USABLE backend in zcode-tui's /models, under the NEW constraints.
 
-## Owner constraints (2026-10-16, supersede prior framing)
+## Constraints (2026-10-16, supersede prior framing)
 1. NO auth bridging: zcode-tui must never hold/extract/bridge AutoClaw desktop
    credentials (credentials.enc stays desktop-in-process).
 2. NO harness shipping: zcode-tui must not bundle/ship the AutoClaw (pi) harness.

@@ -1,6 +1,6 @@
 // zcode-tui autoclaw — drive the AutoClaw plan headlessly (unofficial client).
 //
-// SEPARATION BOUNDARY (owner 2026-10-23, spec §12): zcode-tui ships NO logins
+// SEPARATION BOUNDARY (2026-10-23, spec §12): zcode-tui ships NO logins
 // and NO AutoClaw/ZCode code. The user authenticates the official apps on
 // their own machine; `zcode-tui autoclaw setup` MINES the plan wiring and
 // credentials from that installation into the user's autoclaw-plan.json, and
@@ -12,8 +12,8 @@
 //   managed (plan file present): local signing proxy (src/autoclaw/proxy.ts)
 //     + the pi coding agent pointed at it. pi comes from the user's own
 //     AutoClaw install when present, else an explicitly user-invoked vendor
-//     install of the public @earendil-works/pi-coding-agent package (owner
-//     approved 2026-10-23) into the user's own data dir.
+//     install of the public @earendil-works/pi-coding-agent package (approved
+//     2026-10-23) into the user's own data dir.
 //   legacy (no plan): ssh to the desktop host and exec its pi CLI with a
 //     provisioned apiKey (pre-managed behavior, kept for degradation).
 //
@@ -64,7 +64,7 @@ export function vendoredPiCli(home = homedir()): string | null {
 }
 
 /**
- * Optional vendor path (owner approved 2026-10-23): install the PUBLIC pi
+ * Optional vendor path (approved 2026-10-23): install the PUBLIC pi
  * package into the user's own data dir, pinned to the version the user's own
  * AutoClaw app ships. Explicit, never implicit — zcode-tui installs nothing
  * on its own.
@@ -75,8 +75,8 @@ export function vendorPi(plan: AutoclawPlan, home = homedir()): { ok: boolean; d
   const pkg = join(dir, "package.json");
   if (!existsSync(pkg)) writeFileSync(pkg, JSON.stringify({ name: "zcode-tui-vendor-pi", private: true }, null, 2) + "\n");
   const version = plan.pi?.version ? `@${plan.pi.version}` : "";
-  // process.execPath IS bun here (all zcode-tui bins run under bun) — dev's
-  // non-interactive PATH has no bare `bun` (measured 2026-10-23).
+  // process.execPath IS bun here (all zcode-tui bins run under bun) — a headless
+  // host's non-interactive PATH has no bare `bun` (measured 2026-10-23).
   const p = Bun.spawnSync([process.execPath, "add", `@earendil-works/pi-coding-agent${version}`], {
     cwd: dir, stdout: "pipe", stderr: "pipe",
   });
@@ -255,7 +255,7 @@ async function runManaged(plan: AutoclawPlan, brief: string, workspace: string, 
       // pi registers a provider through its models array: an empty one makes
       // --provider autoclaw fail with "Unknown provider" even though the
       // default id is set. Seed the mined ids so the config is self-consistent.
-      models = FALLBACK_MODELS.map((id) => ({ id, contextWindow: 262_144, maxTokens: 32_768, reasoning: true })); // owner law: max thinking
+      models = FALLBACK_MODELS.map((id) => ({ id, contextWindow: 262_144, maxTokens: 32_768, reasoning: true })); // rule: max thinking
       console.error(`autoclaw run: catalog unavailable (live fetch failed, no cache) — seeding fallback ids, default ${defaultModel}`);
     }
     const agentDir = writePiProviderConfig(proxy.port, models, defaultModel, thinkingLevel);
@@ -267,7 +267,7 @@ async function runManaged(plan: AutoclawPlan, brief: string, workspace: string, 
       "--provider", "autoclaw",
       "--model", defaultModel,
       // pin the level: without it a reasoning model can settle at the client
-      // default (low) — the silent-cheap-run fault the owner flagged
+      // default (low) — the silent-cheap-run fault that was flagged
       "--thinking", thinkingLevel,
       "--append-system-prompt", UNATTENDED_PREAMBLE,
       brief,
@@ -330,7 +330,7 @@ async function runBrief(v: Record<string, string | boolean | undefined>): Promis
   const workspace = v.workspace ? String(v.workspace) : process.cwd();
   const model = v.model ? String(v.model) : "";
   const out = v.out ? String(v.out) : "/tmp/zt-autoclaw-run.json";
-  const thinking = v.thinking ? String(v.thinking) : "max"; // owner law: never a silent cheap run
+  const thinking = v.thinking ? String(v.thinking) : "max"; // rule: never a silent cheap run
 
   const plan = readPlan();
   if (plan) return runManaged(plan, brief, workspace, model, out, thinking);
@@ -403,7 +403,7 @@ export async function main(): Promise<void> {
   else if (sub === "proxy") process.exit(await cmdProxy(v));
   else if (sub === "credential") process.exit(await cmdCredential(String(positionals[1] ?? "status")));
   else if (sub === "sync") {
-    // 2.0.0 (owner 2026-10-25): fleet auth replication is ygg-auth's job —
+    // 2.0.0 (2026-10-25): fleet auth replication is ygg-auth's job —
     // single SSOT with provenance/lineage, not per-tool scp loops.
     console.error("autoclaw sync was removed in 2.0.0 — fleet auth replication moved to ygg-auth:");
     console.error("  capture:  ygg-auth.py capture --harness autoclaw        (on the host with the fresh plan)");

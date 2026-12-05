@@ -106,7 +106,7 @@ describe("queue CLI surface (dispatch-hardening)", () => {
     const pf = join(dir, "brief.md");
     writeFileSync(pf, "cli surface body\n");
     const at = Date.now() + 7_200_000;
-    const p = // process.execPath: dev's non-interactive PATH lacks a bare "bun"
+    const p = // process.execPath: a headless host's non-interactive PATH lacks a bare "bun"
     Bun.spawnSync([process.execPath, "run", "src/bin/queue.ts", "enqueue",
       "--route", "codex", "--prompt-file", pf, "--workspace", dir,
       "--title", "cli-elig", "--eligible-at", String(at),
@@ -150,7 +150,7 @@ describe("model-ref negotiation across runtime versions", () => {
   });
 });
 
-// supervisor verbs (owner 2026-10-24): fleet-level care for quota deaths
+// supervisor verbs (2026-10-24): fleet-level care for quota deaths
 import { rerouteTask, holdTask, revokeTask } from "../src/queue/core";
 
 describe("queue supervision verbs", () => {

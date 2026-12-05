@@ -5,8 +5,8 @@ same grant. Third-party notices: THIRD-PARTY-NOTICES.md. "ZCode" is a
 trademark of Z.ai — this is an unofficial client; see TRADEMARKS.md and
 keep any fork's naming purely descriptive.
 
-★ STANDING DOCTRINE (owner, 2026-09-17): the UX is opencode v2's — COPY the
-latest stable opencode TUI code (dev ~/gh/opencode, branch v2ref) instead of
+★ STANDING DOCTRINE (2026-09-17): the UX is opencode v2's — COPY the
+latest stable opencode TUI code (a local checkout, branch v2ref) instead of
 inventing ANY UX; only the zcode-protocol WIRING is ours. docs/parity-v2.md
 is the doc spec and the per-wave ledger: update it after every wave.
 
