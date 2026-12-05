@@ -1,7 +1,7 @@
 // zcode-tui install — put the official plan harnesses on a host, the way the
 // fleet wants them (2.0.0, owner 2026-10-25).
 //
-// Architecture this serves (docs/fleet-2.0.md): the official ZCode and
+// Architecture this serves (docs/installing.md): the official ZCode and
 // AutoClaw apps are the plan SSOTs; they run headless (xvfb) where no display
 // session exists, zcode-tui schedules/brokers around them, and ALL auth
 // replication between hosts belongs to ygg-auth (--harness zcode|autoclaw) —
@@ -356,7 +356,7 @@ async function main(): Promise<number> {
       console.error("  zcode [--file F|--url U]            install the ZCode desktop/CLI (deb)");
       console.error("  autoclaw [--file F|--url U]         stage the official AutoClaw AppImage");
       console.error("  autoclaw-headless [--port 9223] [--enable] [--dry-run]");
-      console.error("                                      xvfb unit for the broker plane (docs/fleet-2.0.md)");
+      console.error("                                      xvfb unit for the broker plane (docs/installing.md)");
       console.error("  updater [--off] [--dry-run]         write the daily dependency-update service+timer");
       console.error("  selfupdate                          run one update pass now (what the timer runs)");
       return 2;

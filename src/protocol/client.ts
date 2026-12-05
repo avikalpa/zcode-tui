@@ -75,11 +75,11 @@ export class AppServer {
     proc.on("exit", (code) => {
       // Honest diagnostics: desktop-first ZCode builds exit(1) on a headless
       // spawn when their provider config never landed in ~/.zcode/v2/config
-      // (the runtime then probes /config). dev/oc builds serve app-server
-      // without any of this - host that accordingly.
+      // (the runtime then probes /config). Server-style builds serve
+      // app-server without any of this - host that accordingly.
       const detail = code !== 0
         ? stderrTail.includes("zcode-builtin")
-          ? " - this ZCode build could not locate its provider config for a headless spawn. Fix: cp /opt/ZCode/resources/config/provider/zcode-builtin.json ~/.zcode/v2/config/provider/ or run dream/work legs on a servable host (dev/oc)."
+          ? " - this ZCode build could not locate its provider config for a headless spawn. Fix: cp /opt/ZCode/resources/config/provider/zcode-builtin.json ~/.zcode/v2/config/provider/ or run headless work on the configured host, whose build can serve app-server."
           : stderrTail
             ? ` - stderr: ${stderrTail.slice(-200)}`
             : ""

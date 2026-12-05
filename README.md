@@ -53,7 +53,8 @@ to pick up an old one. `Ctrl+P` opens a searchable list of every command.
 
 ## More
 
-- [docs/overview.md](docs/overview.md): architecture, sign-in sync, the full key list and release history
+- [docs/README.md](docs/README.md): every documentation page, including [installing and sign-in](docs/installing.md),
+  [the full key list](docs/keys.md) and [how it works](docs/overview.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/protocol.md](docs/protocol.md): how it talks to ZCode
 - [docs/queue.md](docs/queue.md): the job queue
 - [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md)

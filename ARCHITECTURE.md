@@ -65,6 +65,6 @@
 - `probe:battery` — protocol contract, deterministic, no model calls.
 - `bun test` — client machinery; fake server for framing, real runtime for
   integration (skips when /opt/ZCode absent).
-- `tools/verify.sh` — staged PTY drive of every verb; timing-sensitive,
-  see docs/verification.md for the flakiness analysis and isolated proofs.
-- `live-smoke`/`headless-drive` — OpenTUI test-renderer acceptance frames.
+- `tools/pty-proof.py` — drives the real app in a PTY and asserts on the
+  emulated screen; see docs/verification.md.
+- `src/tui/live-smoke.tsx` — an OpenTUI test-renderer acceptance frame.

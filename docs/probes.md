@@ -1,57 +1,69 @@
-# Dual-source probes — the integration contract
+# Integration probes for yggterm
 
-zcode-tui is the guinea pig for a two-ended integration-verification design:
-every integration milestone is announced by **both ends**, so a missing half
-is the bug, pinned to a side.
+This page is for people working on how zcode-tui runs inside the yggterm terminal, and for anyone
+debugging a session that starts, attaches or quits wrongly there. It explains how zcode-tui announces
+its own milestones, how yggterm records what it observes, and how comparing the two tells you which
+side is broken. Outside yggterm none of this is visible and nothing changes.
 
-## The two sources
+## Why both ends report
 
-| end | channel | what fires |
+A failure between two programs is hard to place: did the terminal app never start, or did the
+terminal fail to notice that it had? So every milestone in zcode-tui's life is reported by both ends.
+zcode-tui announces what it did, and yggterm records what it saw. When one half of a pair is missing,
+the missing half points at the side with the bug.
+
+| end | channel | what it reports |
 |---|---|---|
-| **STIMULUS** (zcode-tui) | the terminal-title sequence `ESC ]0;zcode-tui\|<milestone>\|<detail>BEL`, written straight to `/dev/tty` | every milestone below, only when `YGGTERM_SESSION_ID` is set (inside yggterm) |
-| **WITNESS** (yggterm) | the daemon's own ytrace rows — the `cli/*` chain (title follow, identity poll, store scan, launch/attach) plus the PTY attach/detach events it already emits | what it observes the row doing |
+| zcode-tui | the terminal title sequence `ESC ]0;zcode-tui\|<milestone>\|<detail> BEL`, written to `/dev/tty` | its own milestones, listed below, only when `YGGTERM_SESSION_ID` is set |
+| yggterm | its own trace records: following the title, polling identity, scanning the store, launching and attaching, and the terminal attach and detach events it already emits | what it observed the session doing |
 
-Why the title: it rides the PTY byte stream natively — same channel, same
-path, same degradation story (a plain terminal silently ignores it) — for
-local AND remote rows, with zero host changes. The bytes bypass
-`process.stdout` entirely (`/dev/tty` direct write): OpenTUI owns stdout and
-the renderer swallows anything routed through it.
+The terminal title was chosen because it travels in the same byte stream as everything else, so it
+works the same for local and remote sessions with no changes on the remote machine, and an ordinary
+terminal silently ignores it. The bytes go straight to `/dev/tty` rather than through standard output,
+because OpenTUI owns standard output and swallows anything written there.
 
-A second, full-fidelity record lands in
-`~/.yggterm/cli-trace/zcode-tui.jsonl` (`{ts,pid,event,detail}`) when the
-directory exists — the offline capture the title channel is the live
-projection of.
+zcode-tui also appends every milestone to `~/.yggterm/cli-trace/zcode-tui.jsonl` as
+`{ts, pid, event, detail}`, whenever that directory exists, inside yggterm or not. That file is the
+complete offline record; the title is the live view of it.
 
-## Milestones (both sides must fire)
+## The milestones and what a broken pair means
 
-| milestone (cli title) | pairs with (yggterm) | the bug class if the pair breaks |
+| milestone | pairs with, in yggterm | if the pair breaks |
 |---|---|---|
-| `boot` | the row's launch/`agent_cli` spawn event | launch fired, row never booted (dead row / wrong binary) |
-| `backend-spawn` | PTY attach | attach raced the spawn |
-| `renderer-live` | the first paint / mount probe | renderer died before first frame |
-| `backend-live` + `list-ok|N sessions` | store-scan / harvest sees the session | daemon-attach OK but the store plane is blind |
-| `resume\|<sessionId>` | the resume decision / metadata rail | resume bound the wrong session |
-| `turn-start` / `turn-end\|tokens=N` | working-state detection (sidebar dot) | working-state false idle/working |
-| `permission-ask` / `permission-answered` | question-picker detection | the picker eats input undetected |
-| `quit` | PTY close / despawn | despawn fired while the CLI lives (or vice versa) |
+| `boot` | the launch event for the session | the launch fired but the app never started (a dead session or the wrong binary) |
+| `backend-spawn` | the terminal attach | the attach raced the engine start |
+| `backend-live`, then `list-ok\|N sessions` | the store scan sees the session | attaching worked but yggterm cannot see the store |
+| `resume\|<sessionId>` | the resume decision | the wrong session was resumed |
+| `turn-start`, then `turn-end\|tokens=N` | working-state detection (the sidebar dot) | the session shows idle while working, or the reverse |
+| `permission-ask`, then `permission-answered` | question detection | a question prompt is swallowing input unnoticed |
 
-## Verifying (the pairing query)
+zcode-tui also emits `auth-sync` at start-up (whether the older sign-in sync ran, or which local
+settings are in use) and `turn-stop` when `Esc` interrupts a turn. The milestone list in
+`src/tui/probes.ts` also declares `renderer-live` (first frame drawn) and `quit`, to pair with the
+first paint and with the terminal closing, but the current code does not emit them yet.
+
+## Comparing the two sides
 
 ```sh
-# yggterm side: what the daemon saw
+# what yggterm saw
 yggterm server trace tail --json | jq 'select(.event | test("cli/|agent_cli"))'
-# cli side: what zcode-tui announced
+# what zcode-tui announced
 tail -f ~/.yggterm/cli-trace/zcode-tui.jsonl
 ```
 
-A milestone with a stimulus and no witness is a yggterm integration bug.
-A witness with no stimulus is a dead or lying row. One line each, and the
-pair tells you which side broke — that is the whole architecture.
+A milestone that zcode-tui announced and yggterm did not record is a yggterm integration bug. A
+record in yggterm with no announcement from zcode-tui means the session is dead or reporting falsely.
+One line from each side is usually enough to say which one broke.
 
 ## Status
 
-- STIMULUS: shipped v0.5.3, PTY-verified (five milestones observed on the
-  title channel under `YGGTERM_SESSION_ID`; jsonl fires always).
-- WITNESS: the daemon's existing cli/* chain is the reader; a dedicated
-  pairing-verifier verb (assert the pairs above over a launch→quit window)
-  is the follow-up in the cli-integration campaign.
+zcode-tui's half shipped in 0.5.3 and was checked in a real terminal: five milestones appeared on the
+title channel with `YGGTERM_SESSION_ID` set, and the JSON lines file is always written. On the yggterm
+side the existing trace records do the reading; a dedicated command that checks every pair over one
+launch-to-quit window has not been built yet.
+
+## See also
+
+- [How zcode-tui is tested](verification.md)
+- [How zcode-tui works](overview.md)
+- [Documentation index](README.md)
