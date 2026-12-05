@@ -30,6 +30,7 @@ Packaged builds are distributed through the ynpm installer from the
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yggdrasilhq/yggterm/main/scripts/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"   # the installer puts ynpx here
 ynpx @avikalpa/zcode-tui
 ```
 

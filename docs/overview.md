@@ -46,8 +46,8 @@ refusal-cooldown parsing, 30/60/120s+jitter backoff, one in-flight per route),
 and **idle** (`idle list|create`) speaks ZCode's Idle-time-task surface as an
 unofficial client — `idle create` drives the runtime's own `OffPeakCreate`
 tool; `idle list` is a read-only view of the Automations panel's table.
-A weekday peak-window rule for subscription routes is enforced in the
-dispatcher. Serve installs as a systemd user unit
+Peak-window law (Mon–Fri 11:30–15:30 IST blocks Z.AI subscription routes) is
+enforced in the dispatcher. Serve installs as a systemd user unit
 (`systemd/zcode-tui-queue.service`). Details: [queue.md](queue.md).
 
 ## Auth
