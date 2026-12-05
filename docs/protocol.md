@@ -277,7 +277,7 @@ Topics seen live:
 - `conversation/sess_<uuid>`: one session's conversation.
 - `sessions-index/<workspacePath>`: the session list for a workspace. The topic is the literal string
   `"sessions-index/"` followed by the path, so an absolute path produces a double slash, as in
-  `sessions-index//home/user/.zcode/workspace/default`.
+  `sessions-index//workspace/example`.
 
 Delta operations seen:
 

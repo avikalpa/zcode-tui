@@ -1,6 +1,6 @@
 **Verdict: accept C as the first slice; defer B behind an auth proof; reject A as a provider-config-only solution.** C delivers plan visibility, but it must be described as the first increment toward the requested switcher.
 
-I treat the jojo measurements dated **2026-10-16** in [BRIEF.md](/tmp/sol-tui-consult/BRIEF.md:11) as supplied evidence, not independently repeated measurements.
+I treat the measurements dated **2026-10-16** in [the consult brief](2026-10-16-autoclaw-model-switcher-sol-brief.md) as supplied evidence, not independently repeated measurements.
 
 **Q1 — Route and feasibility**
 
@@ -10,9 +10,9 @@ I treat the jojo measurements dated **2026-10-16** in [BRIEF.md](/tmp/sol-tui-co
 | **B: AutoClaw/pi backend** | Preferred conditional end-state | It preserves the separate runtime/account boundary, but requires AutoClaw’s auth and provider integration—not merely its bundled executable. |
 | **C: unified selector with read-only AutoClaw entries** | Ship first | Supported by the measured catalog, with explicit unavailable/unknown states and no inference requests from AutoClaw rows. |
 
-The current TUI launches ZCode’s own `zcode.cjs app-server`, uses JSON-RPC, and changes models through `session/setModel`. Its hard allowlist contains exactly `zai/GLM-5.3-Flash` and `zai/GLM-5.3`; `loadModels()` deliberately ignores additional runtime catalog entries. Those are the existing execution boundary and regression guard. [Supplied measurements](/tmp/sol-tui-consult/BRIEF.md:14)
+The current TUI launches ZCode’s own `zcode.cjs app-server`, uses JSON-RPC, and changes models through `session/setModel`. Its hard allowlist contains exactly `zai/GLM-5.3-Flash` and `zai/GLM-5.3`; `loadModels()` deliberately ignores additional runtime catalog entries. Those are the existing execution boundary and regression guard. [Supplied measurements](2026-10-16-autoclaw-model-switcher-sol-brief.md)
 
-For **A**, adding AutoClaw IDs to the existing `zai` models map is insufficient. That provider currently targets `https://api.z.ai/api/anthropic`; an AutoClaw model name does not make that endpoint consume AutoClaw credits. A separate provider identity would be necessary if this route eventually works. [Supplied configuration](/tmp/sol-tui-consult/BRIEF.md:29)
+For **A**, adding AutoClaw IDs to the existing `zai` models map is insufficient. That provider currently targets `https://api.z.ai/api/anthropic`; an AutoClaw model name does not make that endpoint consume AutoClaw credits. A separate provider identity would be necessary if this route eventually works. [Supplied configuration](2026-10-16-autoclaw-model-switcher-sol-brief.md)
 
 For **B**, upstream pi **v0.83.0** documents the required control primitives:
 
@@ -25,7 +25,7 @@ For **B**, upstream pi **v0.83.0** documents the required control primitives:
 
 This is JSONL over stdin/stdout, requiring an adapter rather than forwarding ZCode JSON-RPC messages unchanged. The exact bundled build still needs a local compatibility probe. [Version-pinned pi RPC documentation](https://raw.githubusercontent.com/earendil-works/pi/v0.83.0/packages/coding-agent/docs/rpc.md)
 
-**The missing piece is an AutoClaw provider/auth bridge:** something must answer pi’s provider-header requests using the correct account, perform credential refresh, and supply the provider configuration needed for AutoClaw inference. The measured desktop obtains this through its in-process model-connections service and encrypted `credentials.enc`. Launching `rpc-entry.js` alone does not recreate that service. [Supplied AutoClaw measurements](/tmp/sol-tui-consult/BRIEF.md:40)
+**The missing piece is an AutoClaw provider/auth bridge:** something must answer pi’s provider-header requests using the correct account, perform credential refresh, and supply the provider configuration needed for AutoClaw inference. The measured desktop obtains this through its in-process model-connections service and encrypted `credentials.enc`. Launching `rpc-entry.js` alone does not recreate that service. [Supplied AutoClaw measurements](2026-10-16-autoclaw-model-switcher-sol-brief.md)
 
 Distinguish these conclusions carefully:
 
@@ -64,7 +64,7 @@ Carry these fields in the selection record:
 
 Keep the backend, plan, and meter visible in the selected-model footer too. Flattened search results must repeat the group identity so two GLM-5.3 entries remain distinguishable.
 
-`creditConsumptionLevel` is a qualitative catalog attribute. Display **“Credit level: High/Low”**, not invented prices or multipliers. Do not infer Auto/Auto-Fast consumption from their names. The measured catalog contains those four models, all with 1M context. [Supplied catalog](/tmp/sol-tui-consult/BRIEF.md:43)
+`creditConsumptionLevel` is a qualitative catalog attribute. Display **“Credit level: High/Low”**, not invented prices or multipliers. Do not infer Auto/Auto-Fast consumption from their names. The measured catalog contains those four models, all with 1M context. [Supplied catalog](2026-10-16-autoclaw-model-switcher-sol-brief.md)
 
 **Q3 — Guardrail**
 

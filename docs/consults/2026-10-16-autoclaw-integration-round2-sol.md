@@ -14,7 +14,7 @@ This verdict uses only the staged evidence; I have not repeated its measurements
                           [missing in measured 2.0.3]
    ```
 
-   M2 proves that pi RPC starts, creates a session, and reports state. Its empty model inventory demonstrates the separation from desktop auth. M6 describes the standalone configuration route; it does **not** provide an authenticated inference proof. [M2 and M6](03-fresh-measurements.md)
+   M2 proves that pi RPC starts, creates a session, and reports state. Its empty model inventory demonstrates the separation from desktop auth. M6 describes the standalone configuration route; it does **not** provide an authenticated inference proof. [M2 and M6](../evidence/2026-10-16-autoclaw-integration-measurements.md)
 
    Therefore:
 
@@ -22,7 +22,7 @@ This verdict uses only the staged evidence; I have not repeated its measurements
    - **(b) accept as the dependency for AutoClaw plan completion:** request an external host that exposes inference while keeping credentials inside the desktop-owned runtime.
    - **(c) accept as the practical development plan:** optional standalone pi support now; AutoClaw plan execution remains gated on that host.
 
-   Under the measured 2.0.3 interfaces and owner constraints, there is no demonstrated route to AutoClaw credits. This establishes a **missing interface**, not impossibility of future upstream implementation. Internal stream-json/ACP references establish architectural anticipation, not a callable endpoint. [M1 and M3](03-fresh-measurements.md)
+   Under the measured 2.0.3 interfaces and owner constraints, there is no demonstrated route to AutoClaw credits. This establishes a **missing interface**, not impossibility of future upstream implementation. Internal stream-json/ACP references establish architectural anticipation, not a callable endpoint. [M1 and M3](../evidence/2026-10-16-autoclaw-integration-measurements.md)
 
    AutoClaw **does have scheduled automation**: agent prompts and registered programs, with scheduling, retries, overlap policies, and history. Those internal verbs do not supply the missing external transport.
 
@@ -48,7 +48,7 @@ This verdict uses only the staged evidence; I have not repeated its measurements
 
    If standalone pi is offered inside this group to preserve the requested three-group layout, label it **“Standalone pi — uses installed AutoClaw runtime; separate provider billing.”** Repeat that distinction in search results and the active-session footer. It must never inherit an “AutoClaw credits” label.
 
-   Standalone pi is an optional additional capability, **not fulfillment of the AutoClaw plan requirement**. All four product-plan rows stay disabled until their genuine backend works. High/Low are qualitative catalog labels, not prices or multipliers. [M4–M6](03-fresh-measurements.md)
+   Standalone pi is an optional additional capability, **not fulfillment of the AutoClaw plan requirement**. All four product-plan rows stay disabled until their genuine backend works. High/Low are qualitative catalog labels, not prices or multipliers. [M4–M6](../evidence/2026-10-16-autoclaw-integration-measurements.md)
 
 3. **Q3 GUARDRAILS — accept an exact execution-route allowlist plus immutable session ownership.**
 
@@ -73,7 +73,7 @@ This verdict uses only the staged evidence; I have not repeated its measurements
    - **No silent fallback or replay.** Auth failure, quota failure, process loss, or unavailable models must not switch providers, accounts, plans, or replay an uncertain prompt after restart.
    - **Apply every gate everywhere:** picker, shortcuts, defaults, restored sessions, and programmatic requests.
 
-   A successful `set_model` readback proves selection, **not billing attribution or successful inference**. Likewise, pi resume must use its own session mechanism; ZCode’s store/reflection behavior cannot be assumed for pi. [Existing session architecture](04-zcode-tui-architecture.md)
+   A successful `set_model` readback proves selection, **not billing attribution or successful inference**. Likewise, pi resume must use its own session mechanism; ZCode’s store/reflection behavior cannot be assumed for pi. [Existing session architecture](../overview.md)
 
 4. **Q4 SLICES — accept capability-first development after shipped slice 1.**
 
