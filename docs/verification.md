@@ -1,9 +1,6 @@
 # How zcode-tui is tested
 
-This page is for contributors who need to know which checks exist, what each one proves, and which
-are reliable enough to trust on their own. zcode-tui sits between a terminal and an engine it does
-not control, so it is tested at three levels: the protocol, the client code, and the screen a person
-actually sees. Each level catches mistakes the others cannot.
+zcode-tui sits between a terminal and an engine it does not control, so a green test suite proves less than it looks. It is checked at three levels (the protocol, the client code, and the screen a person actually sees), and each catches mistakes the others cannot. Here is every check, what it proves, and which are reliable enough to trust on their own.
 
 ## The quick checks
 

@@ -1,10 +1,7 @@
 # zcode-tui documentation
 
-These pages cover installing zcode-tui, using its terminal interface, running prompts from scripts
-and background jobs, and how it talks to the engine inside the ZCode desktop app. If you are new,
-start with installing, then the keys page. The pages under Project notes are internal working notes
-kept in the open; they record decisions and measurements and are not maintained as user
-documentation.
+New here? [Install it](installing.md), then learn [the keys](keys.md). Everything under Working notes
+is internal: decisions and measurements kept in the open, written in the project's own shorthand.
 
 ## Using it
 
@@ -34,10 +31,10 @@ documentation.
   a broken pair points at the side with the bug.
 - [CONTRIBUTING.md](../CONTRIBUTING.md) and [SECURITY.md](../SECURITY.md).
 
-## Project notes
+## Working notes
 
-Internal working notes, listed for completeness. They use the project's own shorthand and may be out
-of date.
+<details>
+<summary>Parity ledgers, bug queue, design reviews and measurements</summary>
 
 - [parity-v2.md](parity-v2.md): internal. The ledger for matching the OpenCode 2 interface.
 - [spec-zcode-feature-carryforward.md](spec-zcode-feature-carryforward.md): internal. A draft
@@ -55,3 +52,5 @@ of date.
   [integration review](consults/2026-10-16-autoclaw-integration-round2-sol.md).
 - `evidence/frame-samples.jsonl` and `screenshots/sessions.charframe.txt`: captured frames used as
   test evidence.
+
+</details>

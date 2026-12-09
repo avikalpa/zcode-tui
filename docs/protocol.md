@@ -1,10 +1,6 @@
 # The ZCode protocol
 
-This page documents the private protocol the ZCode desktop app uses to talk to its bundled engine,
-as far as it has been measured. It is for contributors changing zcode-tui's protocol client, and for
-anyone curious how an unofficial client can drive ZCode without reimplementing it. It starts with how
-the engine is launched and framed, then covers the request API, the event stream, permissions and
-tool calls, and ends with the questions that are still open.
+An unofficial client can drive ZCode without reimplementing it because the desktop app already talks to its bundled engine over a private protocol. This is that protocol, as far as it has been measured: how the engine is launched and framed, the request API, the event stream, permissions and tool calls, and the questions still open.
 
 The protocol is not published by the vendor, so everything here was measured and may change with any
 ZCode release. Measure before trusting: even `zcode --help` lists flags (`--settings`, `--max-turns`)

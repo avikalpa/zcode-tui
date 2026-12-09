@@ -1,9 +1,6 @@
 # Keys, commands and themes
 
-This page is for anyone using the zcode-tui interface day to day. It lists the keys, explains how
-the dialogs behave, and says where the colour themes come from. The interface copies the OpenCode
-terminal interface wherever it can, so if you know OpenCode, most of this will already feel
-familiar.
+If you know the OpenCode terminal interface, you already know most of zcode-tui: it copies OpenCode's keys and dialogs wherever it can. Here is the full key list, how the dialogs behave, and where the colour themes come from.
 
 ## The first screen
 

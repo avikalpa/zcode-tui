@@ -1,18 +1,14 @@
 # zcode-tui
 
-A terminal app for using ZCode, the AI coding assistant from Z.ai, without opening its desktop window.
+ZCode, the AI coding assistant from Z.ai, ships as a desktop app, which is useless the moment you
+are over SSH or simply live in a terminal. zcode-tui does not fake a clone. It boots the engine
+already bundled inside ZCode, headless, and speaks the same protocol the desktop app does, so your
+sign-in, history and sessions stay shared: a conversation started in one opens in the other. The
+look and keys follow the OpenCode terminal interface, including its full set of colour themes.
 
-ZCode ships as a desktop application. I spend most of my day in terminals and over SSH,
-where a desktop window is awkward or impossible, so I wanted the same assistant in a
-text interface. zcode-tui does not reimplement the assistant. It starts the engine that
-the desktop app already contains and talks to it the way the desktop app does. Your
-sessions, settings and sign-in are shared, so a conversation started in one opens in
-the other.
+<!-- TODO: screenshot of zcode-tui streaming a reply in the OpenCode-style layout -->
 
-The look and keys follow the OpenCode terminal interface, including its full set of
-colour themes.
-
-## Try it
+## Start using it
 
 You need ZCode installed in its default location (`/opt/ZCode`) and signed in, plus
 [Bun](https://bun.sh) 1.1 or newer.
@@ -44,14 +40,14 @@ to pick up an old one. `Ctrl+P` opens a searchable list of every command.
 - Answering the assistant's permission requests from the keyboard.
 - A headless `run` command and a small job queue for running prompts without the interface.
 
-## Limits
+## Sharp edges
 
 - This is an unofficial client. It depends on the private protocol the desktop app uses
   internally, so a ZCode update can break it until zcode-tui catches up.
 - It expects the Linux install path `/opt/ZCode`. Other platforms are untested.
 - The copy published on the public npm registry is old. Use one of the routes above.
 
-## More
+## Where to go next
 
 - [docs/README.md](docs/README.md): every documentation page, including [installing and sign-in](docs/installing.md),
   [the full key list](docs/keys.md) and [how it works](docs/overview.md)

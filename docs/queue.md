@@ -1,11 +1,6 @@
 # Running prompts without the interface
 
-zcode-tui can do work without its full-screen interface: run a single prompt from a script, keep a
-queue of prompts and dispatch them across several model services, and create ZCode idle-time tasks.
-This page is for anyone automating prompts or keeping a background worker running. It explains each
-command, where state lives, how failures and rate limits are handled, and what a finished task does
-and does not prove. All of these are unofficial client features: they speak the same protocol the
-desktop app speaks and never reimplement the service.
+Not every prompt needs a full-screen interface. zcode-tui can run a single prompt from a script, keep a queue of prompts and dispatch them across several model services, and create ZCode idle-time tasks. Below: each command, where state lives, how failures and rate limits are handled, and what a finished task does and does not prove. These are unofficial client features: they speak the same protocol the desktop app speaks and never reimplement the service.
 
 ## Running one prompt with `run`
 

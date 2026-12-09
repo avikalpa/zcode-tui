@@ -1,10 +1,6 @@
 # Installing, updating and signing in
 
-This page is for anyone setting zcode-tui up on a machine, whether a laptop with a desktop session
-or a server reached over SSH. It covers the two ways to install it, how it finds the sign-in that
-ZCode already holds, the `install` command that puts the official ZCode and AutoClaw apps in place,
-and how to keep everything up to date. After reading it you should have a working `zcode-tui` and
-know which file to look at when a machine says it is not signed in.
+zcode-tui needs nothing of its own to sign in: it finds the sign-in ZCode already holds, on a laptop or on a server you reach over SSH. Below are the two ways to install it, how that sign-in is found, the `install` command that puts the official ZCode and AutoClaw apps in place, how to keep everything current, and which file to look at when a machine insists it is not signed in.
 
 ## What zcode-tui needs
 

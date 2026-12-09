@@ -1,9 +1,6 @@
 # Integration probes for yggterm
 
-This page is for people working on how zcode-tui runs inside the yggterm terminal, and for anyone
-debugging a session that starts, attaches or quits wrongly there. It explains how zcode-tui announces
-its own milestones, how yggterm records what it observes, and how comparing the two tells you which
-side is broken. Outside yggterm none of this is visible and nothing changes.
+When a zcode-tui session starts, attaches or quits wrongly inside yggterm, the first question is which side is broken. zcode-tui announces its own milestones, yggterm records what it observes, and comparing the two points at the side with the bug. Outside yggterm none of this is visible and nothing changes.
 
 ## Why both ends report
 
