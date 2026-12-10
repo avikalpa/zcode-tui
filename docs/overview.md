@@ -1,6 +1,6 @@
 # How zcode-tui works
 
-A conversation started in the terminal shows up in the desktop app, and the other way round, because zcode-tui does not have sessions of its own. It drives the engine bundled inside ZCode and reads the same stores. Below: what zcode-tui is made of and why, where your sessions live, the life of a session, and a map of the source. Installing is in [Installing, updating and signing in](installing.md); the keys are in [Keys, commands and themes](keys.md).
+A conversation started in the terminal shows up in the desktop app, and the other way round, because zcode-tui does not have sessions of its own. It drives the engine bundled inside ZCode and reads the same stores. Installing is in [Installing, updating and signing in](installing.md); the keys are in [Keys, commands and themes](keys.md).
 
 ## A front end for the engine ZCode already ships
 
